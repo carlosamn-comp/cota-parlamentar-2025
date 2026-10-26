@@ -144,7 +144,15 @@ def test_coleta_completa_grava_snapshot_e_manifesto_coerentes(servidor, cliente,
     assert hashlib.sha256(snapshot).hexdigest() == manifesto["arquivos"]["despesas_2025.jsonl.gz"]
     linhas = [json.loads(linha) for linha in gzip.decompress(snapshot).decode("utf-8").splitlines()]
     assert sum(len(json.loads(linha["corpo"])["dados"]) for linha in linhas) == 153
+    assert "tipos_despesa.jsonl.gz" in manifesto["arquivos"]
     assert not (tmp_path / "raw" / "parcial" / "2025").exists()
+
+
+def test_tabela_de_tipos_vazia_interrompe(servidor, cliente, tmp_path):
+    montar_api(servidor, {1: despesas_ficticias(1)})
+    servidor.rotas["/referencias/deputados/tipoDespesa"] = lambda query: (200, {}, b'{"dados": [], "links": []}')
+    with pytest.raises(ColetaIncompleta, match="tipos de despesa veio vazia"):
+        coletar(tmp_path, parametros(servidor), cliente=cliente)
 
 
 def _salvar_parcial(tmp_path, id_deputado, quantidade):

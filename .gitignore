@@ -12,6 +12,3 @@ data/poc/
 data/raw/parcial/
 *.tmp
 *.egg-info/
-
-# Arquivo anual oficial: fica fora até decidirmos, no B3, se entra na conferência versionada
-data/externo/

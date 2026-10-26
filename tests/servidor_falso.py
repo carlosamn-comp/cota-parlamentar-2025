@@ -21,6 +21,8 @@ Resposta = tuple[int, dict[str, str], bytes]
 Rota = Callable[[Query], Resposta]
 
 CAMINHO_ARQUIVO = "/cotas/Ano-2025.csv.zip"
+CAMINHO_TIPOS = "/referencias/deputados/tipoDespesa"
+TIPOS_OFICIAIS = ["COMBUSTÍVEIS E LUBRIFICANTES.", "PASSAGEM AÉREA - SIGEPA", "TELEFONIA"]
 
 
 class ServidorFalso:
@@ -104,12 +106,17 @@ def despesas_ficticias(quantidade: int) -> list[dict[str, Any]]:
     ]
 
 
-def zip_arquivo_anual(ids: list[int | str], cabecalho: str = "ideCadastro;txtDescricao;vlrLiquido") -> bytes:
-    texto = cabecalho + "\n" + "".join(f"{i};X;1.00\n" for i in ids)
+def zip_csv(cabecalho: str, linhas: list[str]) -> bytes:
+    """CSV separado por ';' dentro de um zip, como o arquivo anual da Câmara."""
+    texto = cabecalho + "\n" + "".join(f"{linha}\n" for linha in linhas)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as pacote:
         pacote.writestr("Ano-2025.csv", texto.encode("utf-8-sig"))
     return buffer.getvalue()
+
+
+def zip_arquivo_anual(ids: list[int | str], cabecalho: str = "ideCadastro;txtDescricao;vlrLiquido") -> bytes:
+    return zip_csv(cabecalho, [f"{i};X;1.00" for i in ids])
 
 
 def montar_api(
@@ -122,6 +129,9 @@ def montar_api(
     """Monta lista de deputados, despesas por deputado e arquivo anual coerentes entre si."""
     deputados = linhas_deputados or [{"id": i, "siglaUf": "SP"} for i in despesas]
     rota_paginada(servidor, "/deputados", deputados)
+    tipos = [{"cod": str(n), "sigla": "", "nome": nome, "descricao": ""} for n, nome in enumerate(TIPOS_OFICIAIS)]
+    corpo_tipos = json.dumps({"dados": tipos, "links": []}).encode()
+    servidor.rotas[CAMINHO_TIPOS] = lambda query: (200, {}, corpo_tipos)
     for id_deputado, registros in despesas.items():
         rota_paginada(servidor, f"/deputados/{id_deputado}/despesas", registros)
     ids = [i for i, registros in despesas.items() if registros] if ids_arquivo is None else ids_arquivo

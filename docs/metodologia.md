@@ -1,0 +1,46 @@
+# Metodologia
+
+## Decisões
+
+Cada decisão, com o motivo e a evidência que a sustenta. A origem de cada uma (candidato ou IA) está em `processo-e-ia.md`.
+
+| Tema | Decisão | Motivo e evidência |
+|---|---|---|
+| Fonte | API de Dados Abertos da Câmara, despesas da CEAP | Mais tratamento a demonstrar entre as 4 APIs do desafio, em português e com dimensões de tempo, categoria e fornecedor |
+| Recorte | Ano de 2025, legislatura 57, deputados em exercício em algum momento de 2025 | Ano fechado. Os 70 deputados da legislatura fora desse filtro têm 0 despesas em 2025 |
+| Coleta | `GET /deputados/{id}/despesas?ano=2025&idLegislatura=57&itens=100`, seguindo o link `next` | Sem `idLegislatura`, a API devolve lista vazia; acima de 100 itens, corta sem aviso (ver `problemas.md`) |
+| Completude | O total recebido de cada deputado tem de ser igual ao `x-total-count` da página 1 | O total vem 0 em páginas além da última, então só a página 1 é confiável |
+| Reprodução | Snapshot bruto versionado em `data/raw`, com manifesto e hashes; coleta nova só por comando explícito | Os números do notebook não mudam quando a fonte é atualizada |
+| Métrica | `valorLiquido`, mantendo os valores negativos | `valorLiquido = valorDocumento − valorGlosa` vale em 226.397 dos 226.672 lançamentos com glosa informada; os negativos parecem estornos, e apagá-los inflaria o total |
+| Dinheiro | Leitura do JSON com `Decimal` e soma em centavos inteiros; valor com mais de 2 casas interrompe | `int(x * 100)` sobre float errou 18 de 543 valores da amostra |
+| Base temporal | Ano e mês de referência (`ano`, `mes`), não a data do documento | É o filtro da API; 9 de 181 lançamentos da amostra tinham data de documento em outro mês |
+| Linhas repetidas | Nenhuma linha é removida. As 232 linhas idênticas a outra são mantidas e contadas | Na API, bilhetes para passageiros ou trechos diferentes podem ficar idênticos, porque esses campos só existem no arquivo anual; lá, as linhas equivalentes são todas distintas. `codDocumento` também não é chave: muitos bilhetes compartilham o mesmo código |
+| Dados pessoais | CPF de fornecedor pessoa física vira um apelido estável (`PF-n`), e o nome vira "Pessoa física" | A análise precisa agrupar por fornecedor, mas não precisa saber quem é a pessoa |
+| Dimensões | UF sim; partido não | A UF não muda durante o mandato. O partido muda (186 deputados trocaram de partido na legislatura) e a lista não informa a data da troca |
+| Categorias | Validadas contra a tabela oficial `/referencias/deputados/tipoDespesa` | Uma categoria nova é sinalizada no relatório, sem ser descartada. Em 2025, as 20 categorias da API estão na tabela |
+| Conferência | Comparar API e arquivo anual por categoria e por mês, em linhas e valor | 18 de 21 categorias batem exatamente; as 3 divergentes estão descritas em `problemas.md` (item 7) |
+
+## Dicionário de dados
+
+Dataset de análise devolvido por `ceap.preparacao.preparar`: uma linha por lançamento.
+
+| Coluna | Tipo | Origem na API | Significado |
+|---|---|---|---|
+| `id_deputado` | inteiro | id em `/deputados/{id}` | Identificador do deputado na API |
+| `uf` | texto | `siglaUf` da lista de deputados | Estado pelo qual o deputado foi eleito |
+| `ano`, `mes` | inteiro | `ano`, `mes` | Ano e mês de referência da despesa |
+| `categoria` | texto | `tipoDespesa` | Tipo de despesa, como na tabela oficial |
+| `tipo_documento` | texto | `tipoDocumento` | Nota fiscal, recibo e outros |
+| `cod_documento` | texto (pode faltar) | `codDocumento` | Código do documento na Câmara. **Não é único** |
+| `data_documento` | data | `dataDocumento` | Data de emissão, sem a hora |
+| `parcela` | inteiro (pode faltar) | `parcela` | Número da parcela; 0 quando não é parcelado |
+| `fornecedor_tipo` | texto | derivado de `cnpjCpfFornecedor` | `PJ` (14 dígitos) ou `PF` (11 dígitos) |
+| `fornecedor_id` | texto | `cnpjCpfFornecedor` | CNPJ com zeros à esquerda; para pessoa física, o apelido `PF-n` |
+| `fornecedor_nome` | texto | `nomeFornecedor` | Nome da empresa; "Pessoa física"; ou "NÃO INFORMADO" quando vazio |
+| `valor_documento_centavos` | inteiro | `valorDocumento` | Valor do documento, em centavos |
+| `valor_glosa_centavos` | inteiro (pode faltar) | `valorGlosa` | Valor glosado (não reembolsado), em centavos |
+| `valor_liquido_centavos` | inteiro | `valorLiquido` | **Métrica principal**: valor reembolsado, em centavos; pode ser negativo |
+
+**Colunas retiradas:** `urlDocumento`, `numDocumento`, `codLote`, `numRessarcimento`, `codTipoDocumento` e `cnpjCpfFornecedor` (substituído por `fornecedor_id`). Não são usadas na análise.
+
+**Por que centavos inteiros:** a soma de inteiros é exata. Os valores só viram reais (com casas decimais) na hora de exibir.

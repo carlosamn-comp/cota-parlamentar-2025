@@ -6,8 +6,8 @@
     "itens_por_pagina": 100,
     "deputados": "em exercício entre 2025-01-01 e 2025-12-31"
   },
-  "coleta_inicio_utc": "2026-10-26T19:38:28+00:00",
-  "coleta_fim_utc": "2026-10-26T19:45:21+00:00",
+  "coleta_inicio_utc": "2026-10-26T21:26:26+00:00",
+  "coleta_fim_utc": "2026-10-26T21:32:54+00:00",
   "deputados": 578,
   "deputados_com_despesa": 555,
   "registros": 226673,
@@ -20,7 +20,8 @@
   },
   "arquivos": {
     "deputados_2025.jsonl.gz": "9f2a84083792f1ea6a5e2c39d6b0c75fed3c8c72ec84fe90faf0f2d76fa60d47",
-    "despesas_2025.jsonl.gz": "085978b09508074327c3bac0e5eed43b20c43b2dae999b3fff2e59079c6047a3"
+    "tipos_despesa.jsonl.gz": "d39abe86ca7347a5c6e975aaffc5cca5d55e4e31c4ba41adb3403aa60d9810df",
+    "despesas_2025.jsonl.gz": "6d0ec9d9605dce4f039f8c9be7c2982d8de294387c6e168e2dd4b7d0e5ee4013"
   },
   "por_deputado": {
     "62881": {

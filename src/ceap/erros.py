@@ -29,3 +29,7 @@ class ErroContrato(ErroColeta):
 
 class ColetaIncompleta(ErroColeta):
     """Os dados recebidos não fecham com o que a fonte anuncia."""
+
+
+class ErroDados(Exception):
+    """O snapshot ou um valor não passa nas conferências da preparação."""

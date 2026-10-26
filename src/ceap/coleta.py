@@ -136,6 +136,11 @@ def coletar(
 
     ids, paginas_lista = listar_deputados(cliente, ano)
     log.info("%d deputados em exercício em %d", len(ids), ano)
+    # Tabela oficial de tipos de despesa: a preparação valida as categorias contra ela.
+    # É uma lista curta, sem paginação nem x-total-count.
+    pagina_tipos = cliente.pagina("/referencias/deputados/tipoDespesa")
+    if not pagina_tipos.dados:
+        raise ColetaIncompleta("a tabela de tipos de despesa veio vazia")
 
     # Rede de segurança do filtro por ano: ninguém com despesa no arquivo oficial pode faltar.
     conteudo_zip = cliente_arquivos.baixar(parametros.arquivo_anual)
@@ -178,6 +183,7 @@ def coletar(
 
     arquivos = {
         f"deputados_{ano}.jsonl.gz": _gzip_deterministico(_jsonl(paginas_lista, {})),
+        "tipos_despesa.jsonl.gz": _gzip_deterministico(_jsonl([pagina_tipos], {})),
         f"despesas_{ano}.jsonl.gz": _gzip_deterministico(b"".join(partes_despesas)),
     }
     for nome, conteudo in arquivos.items():

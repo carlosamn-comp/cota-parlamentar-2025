@@ -22,6 +22,7 @@
 | Prazo de entrega | **Informado pelo candidato** | Cronograma refeito para terminar antes do vencimento |
 | Coletar só os deputados em exercício em 2025 | Proposta pela IA; **o candidato questionou se haveria perda de dados** | Os 70 deputados excluídos têm 0 despesas em 2025 na API, e os 562 do arquivo anual estão todos na lista. A checagem ficou permanente no código |
 | Coleta sequencial, com retomada | **Pergunta do candidato sobre velocidade**; a IA mediu as alternativas | 4 a 8 conexões em paralelo ganharam só 13% a 21%; a retomada evita recomeçar do zero após uma falha |
+| Manter as linhas idênticas | A regra aprovada era remover linhas idênticas. **A IA reviu a regra depois da conferência** e apresentou a evidência ao candidato | No arquivo anual, as linhas equivalentes têm passageiro ou trecho diferentes: são bilhetes distintos (ver `problemas.md`, item 10) |
 
 **Propostas descartadas:** as notas numéricas de adequação das APIs (os pesos eram arbitrários) e a análise por partido (o partido muda durante o mandato).
 
@@ -59,3 +60,19 @@ Comando: `python -m ceap coletar`. Log em `data/raw/coleta_2025.log`, capturado 
 | Suíte de testes | 35 testes passando, nenhum pulado |
 
 **Correção de estimativa:** o planejamento previa cerca de 100 mil registros. Foram 226.673, 2,3 vezes mais. O tempo ficou dentro do previsto porque o servidor respondeu mais rápido que na amostra do B1: foram 2.580 páginas de despesas, a cerca de 160 ms cada, contra 237 ms no B1.
+
+**Nova coleta no B3:** a coleta passou a guardar também a tabela oficial de tipos de despesa, então foi repetida às 21:26 UTC do mesmo dia (6 min 28 s). Os totais não mudaram: 578 deputados, 555 com despesa, 226.673 registros. O snapshot versionado é o dessa segunda execução.
+
+## Preparação e conferência (B3), 26/10/2026
+
+Código: `ceap.preparacao` e `ceap.conferencia`. Os números abaixo vêm do snapshot versionado.
+
+| Verificação | Resultado |
+|---|---|
+| Registros e soma, do snapshot ao dataset de análise | 226.673 → 226.673; R$ 261.633.489,74 nos dois |
+| Linhas idênticas a outra | 232, todas de passagens SIGEPA, **mantidas** (bilhetes distintos) |
+| Valores com mais de 2 casas decimais | 0 |
+| Categorias fora da tabela oficial | 0 de 20 |
+| Fornecedores pessoa física pseudonimizados | 214, em 1.848 lançamentos; nenhum CPF no dataset |
+| Conferência com o arquivo anual | 18 de 21 categorias batem exatamente; divergem passagens SIGEPA, telefonia e complementação do auxílio-moradia |
+| Suíte de testes | 80 testes passando, nenhum pulado |

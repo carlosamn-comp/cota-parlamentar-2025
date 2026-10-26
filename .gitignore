@@ -8,5 +8,10 @@ __pycache__/
 # Saídas da prova de viabilidade (B1): não fazem parte da entrega
 data/poc/
 
+# Deputados já coletados de uma coleta interrompida (a retomada usa; o snapshot não)
+data/raw/parcial/
+*.tmp
+*.egg-info/
+
 # Arquivo anual oficial: fica fora até decidirmos, no B3, se entra na conferência versionada
 data/externo/

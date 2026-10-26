@@ -20,6 +20,8 @@
 | Usar pandas | **Pedido do candidato** | Agregações por categoria, mês e fornecedor |
 | Centavos via `Decimal` | Dúvida do candidato sobre arredondamento; a IA comparou 3 estratégias | Arredondar para cima errou 23 de 543 valores, truncar errou 18 e `round` errou 0; `Decimal` elimina o float |
 | Prazo de entrega | **Informado pelo candidato** | Cronograma refeito para terminar antes do vencimento |
+| Coletar só os deputados em exercício em 2025 | Proposta pela IA; **o candidato questionou se haveria perda de dados** | Os 70 deputados excluídos têm 0 despesas em 2025 na API, e os 562 do arquivo anual estão todos na lista. A checagem ficou permanente no código |
+| Coleta sequencial, com retomada | **Pergunta do candidato sobre velocidade**; a IA mediu as alternativas | 4 a 8 conexões em paralelo ganharam só 13% a 21%; a retomada evita recomeçar do zero após uma falha |
 
 **Propostas descartadas:** as notas numéricas de adequação das APIs (os pesos eram arbitrários) e a análise por partido (o partido muda durante o mandato).
 
@@ -41,3 +43,19 @@ Script: `scripts/prova_viabilidade.py`. Amostra fixa de 20 deputados (semente 42
 | Conferência API × arquivo | Diverge em passagens aéreas e telefonia; ver problema 7 |
 
 **Decisão: seguir com a Câmara.** A coleta é viável e completa por deputado. A divergência com o arquivo anual não bloqueia o projeto. Ela vira conteúdo da subpergunta 5 e será medida na coleta completa.
+
+## Coleta completa (B2), 26/10/2026
+
+Comando: `python -m ceap coletar`. Log em `data/raw/coleta_2025.log`, capturado da saída de erro dessa execução.
+
+| Verificação | Resultado |
+|---|---|
+| Duração | 6 min 53 s (19:38:28 a 19:45:21 UTC) |
+| Deputados em exercício em 2025 | 578, dos quais 555 com despesa |
+| Registros | 226.673, todos iguais ao `x-total-count` de cada deputado |
+| Novas tentativas por falha transitória | Nenhuma |
+| Conferência com o arquivo anual | 0 deputados com despesa fora da lista |
+| Snapshot | `despesas_2025.jsonl.gz` com 8,5 MB; os hashes conferem com o manifesto |
+| Suíte de testes | 35 testes passando, nenhum pulado |
+
+**Correção de estimativa:** o planejamento previa cerca de 100 mil registros. Foram 226.673, 2,3 vezes mais. O tempo ficou dentro do previsto porque o servidor respondeu mais rápido que na amostra do B1: foram 2.580 páginas de despesas, a cerca de 160 ms cada, contra 237 ms no B1.

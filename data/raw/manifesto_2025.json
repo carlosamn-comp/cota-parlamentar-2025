@@ -1,0 +1,2339 @@
+{
+  "fonte": "https://dadosabertos.camara.leg.br/api/v2",
+  "parametros": {
+    "ano": 2025,
+    "legislatura": 57,
+    "itens_por_pagina": 100,
+    "deputados": "em exercício entre 2025-01-01 e 2025-12-31"
+  },
+  "coleta_inicio_utc": "2026-10-26T19:38:28+00:00",
+  "coleta_fim_utc": "2026-10-26T19:45:21+00:00",
+  "deputados": 578,
+  "deputados_com_despesa": 555,
+  "registros": 226673,
+  "reaproveitados_de_coleta_interrompida": 0,
+  "arquivo_anual": {
+    "url": "https://www.camara.leg.br/cotas/Ano-2025.csv.zip",
+    "sha256": "fa6baea511e2778d8f557236a7818881b2b551961f6029a96b9b59231324c20f",
+    "deputados_com_despesa": 562,
+    "fora_da_lista": []
+  },
+  "arquivos": {
+    "deputados_2025.jsonl.gz": "9f2a84083792f1ea6a5e2c39d6b0c75fed3c8c72ec84fe90faf0f2d76fa60d47",
+    "despesas_2025.jsonl.gz": "085978b09508074327c3bac0e5eed43b20c43b2dae999b3fff2e59079c6047a3"
+  },
+  "por_deputado": {
+    "62881": {
+      "registros": 476,
+      "paginas": 5
+    },
+    "66385": {
+      "registros": 308,
+      "paginas": 4
+    },
+    "66828": {
+      "registros": 360,
+      "paginas": 4
+    },
+    "69871": {
+      "registros": 232,
+      "paginas": 3
+    },
+    "72442": {
+      "registros": 652,
+      "paginas": 7
+    },
+    "73433": {
+      "registros": 400,
+      "paginas": 5
+    },
+    "73441": {
+      "registros": 818,
+      "paginas": 9
+    },
+    "73486": {
+      "registros": 821,
+      "paginas": 9
+    },
+    "73531": {
+      "registros": 395,
+      "paginas": 4
+    },
+    "73579": {
+      "registros": 74,
+      "paginas": 1
+    },
+    "73604": {
+      "registros": 396,
+      "paginas": 4
+    },
+    "73692": {
+      "registros": 708,
+      "paginas": 8
+    },
+    "73701": {
+      "registros": 365,
+      "paginas": 4
+    },
+    "73768": {
+      "registros": 543,
+      "paginas": 6
+    },
+    "73778": {
+      "registros": 412,
+      "paginas": 5
+    },
+    "73788": {
+      "registros": 392,
+      "paginas": 4
+    },
+    "73801": {
+      "registros": 405,
+      "paginas": 5
+    },
+    "73806": {
+      "registros": 6,
+      "paginas": 1
+    },
+    "73808": {
+      "registros": 58,
+      "paginas": 1
+    },
+    "74041": {
+      "registros": 465,
+      "paginas": 5
+    },
+    "74043": {
+      "registros": 259,
+      "paginas": 3
+    },
+    "74044": {
+      "registros": 461,
+      "paginas": 5
+    },
+    "74057": {
+      "registros": 252,
+      "paginas": 3
+    },
+    "74060": {
+      "registros": 278,
+      "paginas": 3
+    },
+    "74065": {
+      "registros": 21,
+      "paginas": 1
+    },
+    "74075": {
+      "registros": 425,
+      "paginas": 5
+    },
+    "74079": {
+      "registros": 277,
+      "paginas": 3
+    },
+    "74084": {
+      "registros": 374,
+      "paginas": 4
+    },
+    "74090": {
+      "registros": 122,
+      "paginas": 2
+    },
+    "74095": {
+      "registros": 210,
+      "paginas": 3
+    },
+    "74141": {
+      "registros": 615,
+      "paginas": 7
+    },
+    "74156": {
+      "registros": 313,
+      "paginas": 4
+    },
+    "74158": {
+      "registros": 194,
+      "paginas": 2
+    },
+    "74159": {
+      "registros": 756,
+      "paginas": 8
+    },
+    "74160": {
+      "registros": 1394,
+      "paginas": 14
+    },
+    "74161": {
+      "registros": 465,
+      "paginas": 5
+    },
+    "74171": {
+      "registros": 534,
+      "paginas": 6
+    },
+    "74253": {
+      "registros": 250,
+      "paginas": 3
+    },
+    "74262": {
+      "registros": 572,
+      "paginas": 6
+    },
+    "74270": {
+      "registros": 207,
+      "paginas": 3
+    },
+    "74273": {
+      "registros": 445,
+      "paginas": 5
+    },
+    "74283": {
+      "registros": 385,
+      "paginas": 4
+    },
+    "74299": {
+      "registros": 634,
+      "paginas": 7
+    },
+    "74317": {
+      "registros": 162,
+      "paginas": 2
+    },
+    "74356": {
+      "registros": 160,
+      "paginas": 2
+    },
+    "74371": {
+      "registros": 229,
+      "paginas": 3
+    },
+    "74374": {
+      "registros": 179,
+      "paginas": 2
+    },
+    "74376": {
+      "registros": 481,
+      "paginas": 5
+    },
+    "74383": {
+      "registros": 148,
+      "paginas": 2
+    },
+    "74398": {
+      "registros": 944,
+      "paginas": 10
+    },
+    "74400": {
+      "registros": 167,
+      "paginas": 2
+    },
+    "74428": {
+      "registros": 318,
+      "paginas": 4
+    },
+    "74454": {
+      "registros": 47,
+      "paginas": 1
+    },
+    "74467": {
+      "registros": 206,
+      "paginas": 3
+    },
+    "74478": {
+      "registros": 265,
+      "paginas": 3
+    },
+    "74537": {
+      "registros": 632,
+      "paginas": 7
+    },
+    "74550": {
+      "registros": 455,
+      "paginas": 5
+    },
+    "74554": {
+      "registros": 354,
+      "paginas": 4
+    },
+    "74574": {
+      "registros": 377,
+      "paginas": 4
+    },
+    "74585": {
+      "registros": 548,
+      "paginas": 6
+    },
+    "74646": {
+      "registros": 379,
+      "paginas": 4
+    },
+    "74696": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "74784": {
+      "registros": 622,
+      "paginas": 7
+    },
+    "74848": {
+      "registros": 393,
+      "paginas": 4
+    },
+    "74856": {
+      "registros": 698,
+      "paginas": 7
+    },
+    "74858": {
+      "registros": 329,
+      "paginas": 4
+    },
+    "77003": {
+      "registros": 24,
+      "paginas": 1
+    },
+    "80815": {
+      "registros": 353,
+      "paginas": 4
+    },
+    "81055": {
+      "registros": 417,
+      "paginas": 5
+    },
+    "88256": {
+      "registros": 336,
+      "paginas": 4
+    },
+    "91228": {
+      "registros": 440,
+      "paginas": 5
+    },
+    "92102": {
+      "registros": 215,
+      "paginas": 3
+    },
+    "92346": {
+      "registros": 61,
+      "paginas": 1
+    },
+    "92699": {
+      "registros": 324,
+      "paginas": 4
+    },
+    "92776": {
+      "registros": 461,
+      "paginas": 5
+    },
+    "98057": {
+      "registros": 430,
+      "paginas": 5
+    },
+    "98148": {
+      "registros": 653,
+      "paginas": 7
+    },
+    "98615": {
+      "registros": 553,
+      "paginas": 6
+    },
+    "104552": {
+      "registros": 229,
+      "paginas": 3
+    },
+    "107283": {
+      "registros": 101,
+      "paginas": 2
+    },
+    "107970": {
+      "registros": 622,
+      "paginas": 7
+    },
+    "109429": {
+      "registros": 520,
+      "paginas": 6
+    },
+    "121948": {
+      "registros": 502,
+      "paginas": 6
+    },
+    "122158": {
+      "registros": 172,
+      "paginas": 2
+    },
+    "122974": {
+      "registros": 445,
+      "paginas": 5
+    },
+    "123086": {
+      "registros": 290,
+      "paginas": 3
+    },
+    "123756": {
+      "registros": 165,
+      "paginas": 2
+    },
+    "129618": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "133439": {
+      "registros": 427,
+      "paginas": 5
+    },
+    "133810": {
+      "registros": 565,
+      "paginas": 6
+    },
+    "136811": {
+      "registros": 1123,
+      "paginas": 12
+    },
+    "137070": {
+      "registros": 170,
+      "paginas": 2
+    },
+    "138286": {
+      "registros": 441,
+      "paginas": 5
+    },
+    "139285": {
+      "registros": 883,
+      "paginas": 9
+    },
+    "141391": {
+      "registros": 442,
+      "paginas": 5
+    },
+    "141398": {
+      "registros": 934,
+      "paginas": 10
+    },
+    "141408": {
+      "registros": 132,
+      "paginas": 2
+    },
+    "141411": {
+      "registros": 310,
+      "paginas": 4
+    },
+    "141421": {
+      "registros": 488,
+      "paginas": 5
+    },
+    "141431": {
+      "registros": 376,
+      "paginas": 4
+    },
+    "141450": {
+      "registros": 708,
+      "paginas": 8
+    },
+    "141456": {
+      "registros": 207,
+      "paginas": 3
+    },
+    "141458": {
+      "registros": 432,
+      "paginas": 5
+    },
+    "141459": {
+      "registros": 387,
+      "paginas": 4
+    },
+    "141464": {
+      "registros": 144,
+      "paginas": 2
+    },
+    "141470": {
+      "registros": 695,
+      "paginas": 7
+    },
+    "141480": {
+      "registros": 103,
+      "paginas": 2
+    },
+    "141485": {
+      "registros": 1071,
+      "paginas": 11
+    },
+    "141487": {
+      "registros": 329,
+      "paginas": 4
+    },
+    "141488": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "141516": {
+      "registros": 780,
+      "paginas": 8
+    },
+    "141518": {
+      "registros": 406,
+      "paginas": 5
+    },
+    "141531": {
+      "registros": 618,
+      "paginas": 7
+    },
+    "141533": {
+      "registros": 107,
+      "paginas": 2
+    },
+    "141555": {
+      "registros": 434,
+      "paginas": 5
+    },
+    "143084": {
+      "registros": 245,
+      "paginas": 3
+    },
+    "143632": {
+      "registros": 168,
+      "paginas": 2
+    },
+    "143942": {
+      "registros": 316,
+      "paginas": 4
+    },
+    "150418": {
+      "registros": 303,
+      "paginas": 4
+    },
+    "152605": {
+      "registros": 654,
+      "paginas": 7
+    },
+    "153423": {
+      "registros": 203,
+      "paginas": 3
+    },
+    "156190": {
+      "registros": 648,
+      "paginas": 7
+    },
+    "157130": {
+      "registros": 537,
+      "paginas": 6
+    },
+    "160161": {
+      "registros": 173,
+      "paginas": 2
+    },
+    "160508": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "160510": {
+      "registros": 593,
+      "paginas": 6
+    },
+    "160512": {
+      "registros": 388,
+      "paginas": 4
+    },
+    "160517": {
+      "registros": 339,
+      "paginas": 4
+    },
+    "160518": {
+      "registros": 222,
+      "paginas": 3
+    },
+    "160527": {
+      "registros": 473,
+      "paginas": 5
+    },
+    "160535": {
+      "registros": 1206,
+      "paginas": 13
+    },
+    "160538": {
+      "registros": 1052,
+      "paginas": 11
+    },
+    "160541": {
+      "registros": 241,
+      "paginas": 3
+    },
+    "160545": {
+      "registros": 23,
+      "paginas": 1
+    },
+    "160548": {
+      "registros": 990,
+      "paginas": 10
+    },
+    "160552": {
+      "registros": 507,
+      "paginas": 6
+    },
+    "160553": {
+      "registros": 686,
+      "paginas": 7
+    },
+    "160556": {
+      "registros": 824,
+      "paginas": 9
+    },
+    "160558": {
+      "registros": 260,
+      "paginas": 3
+    },
+    "160559": {
+      "registros": 1101,
+      "paginas": 12
+    },
+    "160561": {
+      "registros": 185,
+      "paginas": 2
+    },
+    "160569": {
+      "registros": 376,
+      "paginas": 4
+    },
+    "160575": {
+      "registros": 703,
+      "paginas": 8
+    },
+    "160588": {
+      "registros": 332,
+      "paginas": 4
+    },
+    "160591": {
+      "registros": 158,
+      "paginas": 2
+    },
+    "160592": {
+      "registros": 679,
+      "paginas": 7
+    },
+    "160598": {
+      "registros": 172,
+      "paginas": 2
+    },
+    "160599": {
+      "registros": 1413,
+      "paginas": 15
+    },
+    "160600": {
+      "registros": 514,
+      "paginas": 6
+    },
+    "160601": {
+      "registros": 175,
+      "paginas": 2
+    },
+    "160604": {
+      "registros": 1168,
+      "paginas": 12
+    },
+    "160610": {
+      "registros": 375,
+      "paginas": 4
+    },
+    "160621": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "160629": {
+      "registros": 214,
+      "paginas": 3
+    },
+    "160632": {
+      "registros": 473,
+      "paginas": 5
+    },
+    "160635": {
+      "registros": 337,
+      "paginas": 4
+    },
+    "160640": {
+      "registros": 530,
+      "paginas": 6
+    },
+    "160641": {
+      "registros": 62,
+      "paginas": 1
+    },
+    "160642": {
+      "registros": 529,
+      "paginas": 6
+    },
+    "160665": {
+      "registros": 584,
+      "paginas": 6
+    },
+    "160666": {
+      "registros": 453,
+      "paginas": 5
+    },
+    "160673": {
+      "registros": 714,
+      "paginas": 8
+    },
+    "160674": {
+      "registros": 429,
+      "paginas": 5
+    },
+    "160758": {
+      "registros": 619,
+      "paginas": 7
+    },
+    "160976": {
+      "registros": 193,
+      "paginas": 2
+    },
+    "161440": {
+      "registros": 426,
+      "paginas": 5
+    },
+    "161550": {
+      "registros": 446,
+      "paginas": 5
+    },
+    "162067": {
+      "registros": 320,
+      "paginas": 4
+    },
+    "162332": {
+      "registros": 357,
+      "paginas": 4
+    },
+    "163321": {
+      "registros": 1191,
+      "paginas": 12
+    },
+    "164360": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "165470": {
+      "registros": 390,
+      "paginas": 4
+    },
+    "166402": {
+      "registros": 218,
+      "paginas": 3
+    },
+    "171617": {
+      "registros": 420,
+      "paginas": 5
+    },
+    "171623": {
+      "registros": 142,
+      "paginas": 2
+    },
+    "171786": {
+      "registros": 403,
+      "paginas": 5
+    },
+    "175765": {
+      "registros": 452,
+      "paginas": 5
+    },
+    "178829": {
+      "registros": 529,
+      "paginas": 6
+    },
+    "178831": {
+      "registros": 167,
+      "paginas": 2
+    },
+    "178832": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "178835": {
+      "registros": 844,
+      "paginas": 9
+    },
+    "178843": {
+      "registros": 309,
+      "paginas": 4
+    },
+    "178854": {
+      "registros": 215,
+      "paginas": 3
+    },
+    "178857": {
+      "registros": 1249,
+      "paginas": 13
+    },
+    "178858": {
+      "registros": 283,
+      "paginas": 3
+    },
+    "178860": {
+      "registros": 267,
+      "paginas": 3
+    },
+    "178866": {
+      "registros": 395,
+      "paginas": 4
+    },
+    "178871": {
+      "registros": 600,
+      "paginas": 7
+    },
+    "178873": {
+      "registros": 743,
+      "paginas": 8
+    },
+    "178876": {
+      "registros": 305,
+      "paginas": 4
+    },
+    "178881": {
+      "registros": 560,
+      "paginas": 6
+    },
+    "178882": {
+      "registros": 1,
+      "paginas": 1
+    },
+    "178884": {
+      "registros": 345,
+      "paginas": 4
+    },
+    "178886": {
+      "registros": 162,
+      "paginas": 2
+    },
+    "178887": {
+      "registros": 167,
+      "paginas": 2
+    },
+    "178895": {
+      "registros": 173,
+      "paginas": 2
+    },
+    "178896": {
+      "registros": 235,
+      "paginas": 3
+    },
+    "178905": {
+      "registros": 1,
+      "paginas": 1
+    },
+    "178908": {
+      "registros": 128,
+      "paginas": 2
+    },
+    "178909": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "178910": {
+      "registros": 433,
+      "paginas": 5
+    },
+    "178927": {
+      "registros": 532,
+      "paginas": 6
+    },
+    "178929": {
+      "registros": 1427,
+      "paginas": 15
+    },
+    "178931": {
+      "registros": 750,
+      "paginas": 8
+    },
+    "178933": {
+      "registros": 660,
+      "paginas": 7
+    },
+    "178934": {
+      "registros": 340,
+      "paginas": 4
+    },
+    "178937": {
+      "registros": 268,
+      "paginas": 3
+    },
+    "178943": {
+      "registros": 597,
+      "paginas": 6
+    },
+    "178945": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "178946": {
+      "registros": 305,
+      "paginas": 4
+    },
+    "178947": {
+      "registros": 491,
+      "paginas": 5
+    },
+    "178954": {
+      "registros": 441,
+      "paginas": 5
+    },
+    "178962": {
+      "registros": 4,
+      "paginas": 1
+    },
+    "178963": {
+      "registros": 318,
+      "paginas": 4
+    },
+    "178964": {
+      "registros": 927,
+      "paginas": 10
+    },
+    "178966": {
+      "registros": 655,
+      "paginas": 7
+    },
+    "178970": {
+      "registros": 317,
+      "paginas": 4
+    },
+    "178972": {
+      "registros": 333,
+      "paginas": 4
+    },
+    "178975": {
+      "registros": 341,
+      "paginas": 4
+    },
+    "178983": {
+      "registros": 298,
+      "paginas": 3
+    },
+    "178985": {
+      "registros": 496,
+      "paginas": 5
+    },
+    "178986": {
+      "registros": 525,
+      "paginas": 6
+    },
+    "178987": {
+      "registros": 265,
+      "paginas": 3
+    },
+    "178989": {
+      "registros": 304,
+      "paginas": 4
+    },
+    "178992": {
+      "registros": 876,
+      "paginas": 9
+    },
+    "178993": {
+      "registros": 435,
+      "paginas": 5
+    },
+    "178997": {
+      "registros": 174,
+      "paginas": 2
+    },
+    "179000": {
+      "registros": 602,
+      "paginas": 7
+    },
+    "179001": {
+      "registros": 734,
+      "paginas": 8
+    },
+    "180214": {
+      "registros": 170,
+      "paginas": 2
+    },
+    "188097": {
+      "registros": 521,
+      "paginas": 6
+    },
+    "191923": {
+      "registros": 174,
+      "paginas": 2
+    },
+    "198197": {
+      "registros": 959,
+      "paginas": 10
+    },
+    "198783": {
+      "registros": 631,
+      "paginas": 7
+    },
+    "204351": {
+      "registros": 602,
+      "paginas": 7
+    },
+    "204353": {
+      "registros": 12,
+      "paginas": 1
+    },
+    "204355": {
+      "registros": 384,
+      "paginas": 4
+    },
+    "204356": {
+      "registros": 313,
+      "paginas": 4
+    },
+    "204358": {
+      "registros": 283,
+      "paginas": 3
+    },
+    "204360": {
+      "registros": 625,
+      "paginas": 7
+    },
+    "204361": {
+      "registros": 113,
+      "paginas": 2
+    },
+    "204362": {
+      "registros": 910,
+      "paginas": 10
+    },
+    "204364": {
+      "registros": 532,
+      "paginas": 6
+    },
+    "204365": {
+      "registros": 260,
+      "paginas": 3
+    },
+    "204367": {
+      "registros": 641,
+      "paginas": 7
+    },
+    "204368": {
+      "registros": 754,
+      "paginas": 8
+    },
+    "204369": {
+      "registros": 493,
+      "paginas": 5
+    },
+    "204372": {
+      "registros": 173,
+      "paginas": 2
+    },
+    "204374": {
+      "registros": 317,
+      "paginas": 4
+    },
+    "204376": {
+      "registros": 214,
+      "paginas": 3
+    },
+    "204378": {
+      "registros": 336,
+      "paginas": 4
+    },
+    "204379": {
+      "registros": 416,
+      "paginas": 5
+    },
+    "204387": {
+      "registros": 775,
+      "paginas": 8
+    },
+    "204388": {
+      "registros": 973,
+      "paginas": 10
+    },
+    "204390": {
+      "registros": 61,
+      "paginas": 1
+    },
+    "204391": {
+      "registros": 253,
+      "paginas": 3
+    },
+    "204394": {
+      "registros": 625,
+      "paginas": 7
+    },
+    "204395": {
+      "registros": 265,
+      "paginas": 3
+    },
+    "204396": {
+      "registros": 466,
+      "paginas": 5
+    },
+    "204398": {
+      "registros": 376,
+      "paginas": 4
+    },
+    "204404": {
+      "registros": 790,
+      "paginas": 8
+    },
+    "204406": {
+      "registros": 791,
+      "paginas": 8
+    },
+    "204407": {
+      "registros": 522,
+      "paginas": 6
+    },
+    "204408": {
+      "registros": 174,
+      "paginas": 2
+    },
+    "204409": {
+      "registros": 762,
+      "paginas": 8
+    },
+    "204410": {
+      "registros": 365,
+      "paginas": 4
+    },
+    "204411": {
+      "registros": 546,
+      "paginas": 6
+    },
+    "204412": {
+      "registros": 469,
+      "paginas": 5
+    },
+    "204416": {
+      "registros": 771,
+      "paginas": 8
+    },
+    "204419": {
+      "registros": 17,
+      "paginas": 1
+    },
+    "204422": {
+      "registros": 521,
+      "paginas": 6
+    },
+    "204423": {
+      "registros": 579,
+      "paginas": 6
+    },
+    "204425": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "204426": {
+      "registros": 795,
+      "paginas": 8
+    },
+    "204427": {
+      "registros": 498,
+      "paginas": 5
+    },
+    "204431": {
+      "registros": 84,
+      "paginas": 1
+    },
+    "204433": {
+      "registros": 41,
+      "paginas": 1
+    },
+    "204436": {
+      "registros": 458,
+      "paginas": 5
+    },
+    "204441": {
+      "registros": 345,
+      "paginas": 4
+    },
+    "204444": {
+      "registros": 411,
+      "paginas": 5
+    },
+    "204445": {
+      "registros": 464,
+      "paginas": 5
+    },
+    "204448": {
+      "registros": 104,
+      "paginas": 2
+    },
+    "204449": {
+      "registros": 356,
+      "paginas": 4
+    },
+    "204450": {
+      "registros": 371,
+      "paginas": 4
+    },
+    "204453": {
+      "registros": 1384,
+      "paginas": 14
+    },
+    "204455": {
+      "registros": 437,
+      "paginas": 5
+    },
+    "204456": {
+      "registros": 839,
+      "paginas": 9
+    },
+    "204457": {
+      "registros": 365,
+      "paginas": 4
+    },
+    "204459": {
+      "registros": 231,
+      "paginas": 3
+    },
+    "204460": {
+      "registros": 512,
+      "paginas": 6
+    },
+    "204462": {
+      "registros": 944,
+      "paginas": 10
+    },
+    "204464": {
+      "registros": 503,
+      "paginas": 6
+    },
+    "204472": {
+      "registros": 661,
+      "paginas": 7
+    },
+    "204473": {
+      "registros": 688,
+      "paginas": 7
+    },
+    "204474": {
+      "registros": 349,
+      "paginas": 4
+    },
+    "204476": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "204479": {
+      "registros": 508,
+      "paginas": 6
+    },
+    "204480": {
+      "registros": 801,
+      "paginas": 9
+    },
+    "204481": {
+      "registros": 263,
+      "paginas": 3
+    },
+    "204482": {
+      "registros": 86,
+      "paginas": 1
+    },
+    "204485": {
+      "registros": 256,
+      "paginas": 3
+    },
+    "204486": {
+      "registros": 238,
+      "paginas": 3
+    },
+    "204488": {
+      "registros": 243,
+      "paginas": 3
+    },
+    "204489": {
+      "registros": 252,
+      "paginas": 3
+    },
+    "204491": {
+      "registros": 318,
+      "paginas": 4
+    },
+    "204492": {
+      "registros": 307,
+      "paginas": 4
+    },
+    "204494": {
+      "registros": 658,
+      "paginas": 7
+    },
+    "204495": {
+      "registros": 309,
+      "paginas": 4
+    },
+    "204496": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "204497": {
+      "registros": 267,
+      "paginas": 3
+    },
+    "204498": {
+      "registros": 205,
+      "paginas": 3
+    },
+    "204501": {
+      "registros": 279,
+      "paginas": 3
+    },
+    "204503": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "204504": {
+      "registros": 295,
+      "paginas": 3
+    },
+    "204506": {
+      "registros": 166,
+      "paginas": 2
+    },
+    "204507": {
+      "registros": 255,
+      "paginas": 3
+    },
+    "204508": {
+      "registros": 621,
+      "paginas": 7
+    },
+    "204511": {
+      "registros": 622,
+      "paginas": 7
+    },
+    "204512": {
+      "registros": 408,
+      "paginas": 5
+    },
+    "204514": {
+      "registros": 17,
+      "paginas": 1
+    },
+    "204515": {
+      "registros": 194,
+      "paginas": 2
+    },
+    "204517": {
+      "registros": 373,
+      "paginas": 4
+    },
+    "204518": {
+      "registros": 279,
+      "paginas": 3
+    },
+    "204520": {
+      "registros": 792,
+      "paginas": 8
+    },
+    "204524": {
+      "registros": 468,
+      "paginas": 5
+    },
+    "204525": {
+      "registros": 577,
+      "paginas": 6
+    },
+    "204526": {
+      "registros": 671,
+      "paginas": 7
+    },
+    "204528": {
+      "registros": 406,
+      "paginas": 5
+    },
+    "204531": {
+      "registros": 14,
+      "paginas": 1
+    },
+    "204533": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "204534": {
+      "registros": 496,
+      "paginas": 5
+    },
+    "204535": {
+      "registros": 280,
+      "paginas": 3
+    },
+    "204536": {
+      "registros": 181,
+      "paginas": 2
+    },
+    "204539": {
+      "registros": 299,
+      "paginas": 3
+    },
+    "204540": {
+      "registros": 551,
+      "paginas": 6
+    },
+    "204541": {
+      "registros": 10,
+      "paginas": 1
+    },
+    "204549": {
+      "registros": 267,
+      "paginas": 3
+    },
+    "204550": {
+      "registros": 234,
+      "paginas": 3
+    },
+    "204553": {
+      "registros": 262,
+      "paginas": 3
+    },
+    "204557": {
+      "registros": 291,
+      "paginas": 3
+    },
+    "204559": {
+      "registros": 511,
+      "paginas": 6
+    },
+    "204560": {
+      "registros": 270,
+      "paginas": 3
+    },
+    "204563": {
+      "registros": 256,
+      "paginas": 3
+    },
+    "204566": {
+      "registros": 463,
+      "paginas": 5
+    },
+    "204567": {
+      "registros": 705,
+      "paginas": 8
+    },
+    "204570": {
+      "registros": 400,
+      "paginas": 5
+    },
+    "204571": {
+      "registros": 310,
+      "paginas": 4
+    },
+    "204572": {
+      "registros": 295,
+      "paginas": 3
+    },
+    "204573": {
+      "registros": 388,
+      "paginas": 4
+    },
+    "204574": {
+      "registros": 287,
+      "paginas": 3
+    },
+    "205476": {
+      "registros": 335,
+      "paginas": 4
+    },
+    "205550": {
+      "registros": 393,
+      "paginas": 4
+    },
+    "205865": {
+      "registros": 273,
+      "paginas": 3
+    },
+    "206018": {
+      "registros": 1026,
+      "paginas": 11
+    },
+    "208297": {
+      "registros": 81,
+      "paginas": 1
+    },
+    "209189": {
+      "registros": 542,
+      "paginas": 6
+    },
+    "209787": {
+      "registros": 442,
+      "paginas": 5
+    },
+    "210989": {
+      "registros": 486,
+      "paginas": 5
+    },
+    "213762": {
+      "registros": 341,
+      "paginas": 4
+    },
+    "214694": {
+      "registros": 327,
+      "paginas": 4
+    },
+    "215043": {
+      "registros": 227,
+      "paginas": 3
+    },
+    "218086": {
+      "registros": 357,
+      "paginas": 4
+    },
+    "219585": {
+      "registros": 87,
+      "paginas": 1
+    },
+    "220526": {
+      "registros": 403,
+      "paginas": 5
+    },
+    "220527": {
+      "registros": 448,
+      "paginas": 5
+    },
+    "220528": {
+      "registros": 349,
+      "paginas": 4
+    },
+    "220529": {
+      "registros": 423,
+      "paginas": 5
+    },
+    "220530": {
+      "registros": 391,
+      "paginas": 4
+    },
+    "220531": {
+      "registros": 156,
+      "paginas": 2
+    },
+    "220532": {
+      "registros": 192,
+      "paginas": 2
+    },
+    "220533": {
+      "registros": 168,
+      "paginas": 2
+    },
+    "220534": {
+      "registros": 378,
+      "paginas": 4
+    },
+    "220536": {
+      "registros": 251,
+      "paginas": 3
+    },
+    "220537": {
+      "registros": 413,
+      "paginas": 5
+    },
+    "220538": {
+      "registros": 210,
+      "paginas": 3
+    },
+    "220539": {
+      "registros": 187,
+      "paginas": 2
+    },
+    "220540": {
+      "registros": 243,
+      "paginas": 3
+    },
+    "220542": {
+      "registros": 419,
+      "paginas": 5
+    },
+    "220543": {
+      "registros": 585,
+      "paginas": 6
+    },
+    "220544": {
+      "registros": 285,
+      "paginas": 3
+    },
+    "220545": {
+      "registros": 376,
+      "paginas": 4
+    },
+    "220546": {
+      "registros": 419,
+      "paginas": 5
+    },
+    "220547": {
+      "registros": 340,
+      "paginas": 4
+    },
+    "220548": {
+      "registros": 585,
+      "paginas": 6
+    },
+    "220549": {
+      "registros": 496,
+      "paginas": 5
+    },
+    "220550": {
+      "registros": 390,
+      "paginas": 4
+    },
+    "220551": {
+      "registros": 833,
+      "paginas": 9
+    },
+    "220552": {
+      "registros": 616,
+      "paginas": 7
+    },
+    "220553": {
+      "registros": 1624,
+      "paginas": 17
+    },
+    "220554": {
+      "registros": 2037,
+      "paginas": 21
+    },
+    "220555": {
+      "registros": 382,
+      "paginas": 4
+    },
+    "220556": {
+      "registros": 538,
+      "paginas": 6
+    },
+    "220557": {
+      "registros": 652,
+      "paginas": 7
+    },
+    "220558": {
+      "registros": 552,
+      "paginas": 6
+    },
+    "220559": {
+      "registros": 484,
+      "paginas": 5
+    },
+    "220560": {
+      "registros": 368,
+      "paginas": 4
+    },
+    "220561": {
+      "registros": 544,
+      "paginas": 6
+    },
+    "220563": {
+      "registros": 459,
+      "paginas": 5
+    },
+    "220564": {
+      "registros": 200,
+      "paginas": 3
+    },
+    "220565": {
+      "registros": 115,
+      "paginas": 2
+    },
+    "220566": {
+      "registros": 334,
+      "paginas": 4
+    },
+    "220567": {
+      "registros": 98,
+      "paginas": 1
+    },
+    "220568": {
+      "registros": 109,
+      "paginas": 2
+    },
+    "220569": {
+      "registros": 274,
+      "paginas": 3
+    },
+    "220570": {
+      "registros": 115,
+      "paginas": 2
+    },
+    "220571": {
+      "registros": 195,
+      "paginas": 2
+    },
+    "220572": {
+      "registros": 247,
+      "paginas": 3
+    },
+    "220573": {
+      "registros": 265,
+      "paginas": 3
+    },
+    "220574": {
+      "registros": 275,
+      "paginas": 3
+    },
+    "220575": {
+      "registros": 74,
+      "paginas": 1
+    },
+    "220576": {
+      "registros": 265,
+      "paginas": 3
+    },
+    "220577": {
+      "registros": 161,
+      "paginas": 2
+    },
+    "220578": {
+      "registros": 341,
+      "paginas": 4
+    },
+    "220579": {
+      "registros": 312,
+      "paginas": 4
+    },
+    "220580": {
+      "registros": 131,
+      "paginas": 2
+    },
+    "220581": {
+      "registros": 400,
+      "paginas": 5
+    },
+    "220582": {
+      "registros": 328,
+      "paginas": 4
+    },
+    "220583": {
+      "registros": 145,
+      "paginas": 2
+    },
+    "220584": {
+      "registros": 262,
+      "paginas": 3
+    },
+    "220585": {
+      "registros": 353,
+      "paginas": 4
+    },
+    "220586": {
+      "registros": 434,
+      "paginas": 5
+    },
+    "220587": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "220588": {
+      "registros": 463,
+      "paginas": 5
+    },
+    "220589": {
+      "registros": 421,
+      "paginas": 5
+    },
+    "220590": {
+      "registros": 233,
+      "paginas": 3
+    },
+    "220591": {
+      "registros": 830,
+      "paginas": 9
+    },
+    "220592": {
+      "registros": 250,
+      "paginas": 3
+    },
+    "220593": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "220594": {
+      "registros": 489,
+      "paginas": 5
+    },
+    "220595": {
+      "registros": 340,
+      "paginas": 4
+    },
+    "220597": {
+      "registros": 562,
+      "paginas": 6
+    },
+    "220598": {
+      "registros": 804,
+      "paginas": 9
+    },
+    "220599": {
+      "registros": 425,
+      "paginas": 5
+    },
+    "220600": {
+      "registros": 252,
+      "paginas": 3
+    },
+    "220601": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "220602": {
+      "registros": 247,
+      "paginas": 3
+    },
+    "220603": {
+      "registros": 699,
+      "paginas": 7
+    },
+    "220604": {
+      "registros": 248,
+      "paginas": 3
+    },
+    "220605": {
+      "registros": 810,
+      "paginas": 9
+    },
+    "220606": {
+      "registros": 491,
+      "paginas": 5
+    },
+    "220607": {
+      "registros": 129,
+      "paginas": 2
+    },
+    "220608": {
+      "registros": 790,
+      "paginas": 8
+    },
+    "220609": {
+      "registros": 533,
+      "paginas": 6
+    },
+    "220610": {
+      "registros": 401,
+      "paginas": 5
+    },
+    "220611": {
+      "registros": 486,
+      "paginas": 5
+    },
+    "220612": {
+      "registros": 268,
+      "paginas": 3
+    },
+    "220613": {
+      "registros": 757,
+      "paginas": 8
+    },
+    "220614": {
+      "registros": 34,
+      "paginas": 1
+    },
+    "220615": {
+      "registros": 341,
+      "paginas": 4
+    },
+    "220616": {
+      "registros": 461,
+      "paginas": 5
+    },
+    "220617": {
+      "registros": 440,
+      "paginas": 5
+    },
+    "220618": {
+      "registros": 334,
+      "paginas": 4
+    },
+    "220619": {
+      "registros": 300,
+      "paginas": 4
+    },
+    "220620": {
+      "registros": 292,
+      "paginas": 3
+    },
+    "220621": {
+      "registros": 289,
+      "paginas": 3
+    },
+    "220622": {
+      "registros": 343,
+      "paginas": 4
+    },
+    "220623": {
+      "registros": 408,
+      "paginas": 5
+    },
+    "220624": {
+      "registros": 318,
+      "paginas": 4
+    },
+    "220625": {
+      "registros": 812,
+      "paginas": 9
+    },
+    "220626": {
+      "registros": 365,
+      "paginas": 4
+    },
+    "220627": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "220628": {
+      "registros": 341,
+      "paginas": 4
+    },
+    "220629": {
+      "registros": 290,
+      "paginas": 3
+    },
+    "220630": {
+      "registros": 560,
+      "paginas": 6
+    },
+    "220631": {
+      "registros": 742,
+      "paginas": 8
+    },
+    "220632": {
+      "registros": 687,
+      "paginas": 7
+    },
+    "220633": {
+      "registros": 401,
+      "paginas": 5
+    },
+    "220635": {
+      "registros": 146,
+      "paginas": 2
+    },
+    "220636": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "220638": {
+      "registros": 392,
+      "paginas": 4
+    },
+    "220639": {
+      "registros": 186,
+      "paginas": 2
+    },
+    "220640": {
+      "registros": 773,
+      "paginas": 8
+    },
+    "220641": {
+      "registros": 345,
+      "paginas": 4
+    },
+    "220642": {
+      "registros": 265,
+      "paginas": 3
+    },
+    "220644": {
+      "registros": 383,
+      "paginas": 4
+    },
+    "220645": {
+      "registros": 532,
+      "paginas": 6
+    },
+    "220646": {
+      "registros": 372,
+      "paginas": 4
+    },
+    "220647": {
+      "registros": 207,
+      "paginas": 3
+    },
+    "220648": {
+      "registros": 428,
+      "paginas": 5
+    },
+    "220649": {
+      "registros": 289,
+      "paginas": 3
+    },
+    "220650": {
+      "registros": 267,
+      "paginas": 3
+    },
+    "220651": {
+      "registros": 477,
+      "paginas": 5
+    },
+    "220652": {
+      "registros": 615,
+      "paginas": 7
+    },
+    "220653": {
+      "registros": 412,
+      "paginas": 5
+    },
+    "220654": {
+      "registros": 685,
+      "paginas": 7
+    },
+    "220655": {
+      "registros": 310,
+      "paginas": 4
+    },
+    "220656": {
+      "registros": 715,
+      "paginas": 8
+    },
+    "220657": {
+      "registros": 277,
+      "paginas": 3
+    },
+    "220658": {
+      "registros": 241,
+      "paginas": 3
+    },
+    "220659": {
+      "registros": 685,
+      "paginas": 7
+    },
+    "220660": {
+      "registros": 202,
+      "paginas": 3
+    },
+    "220661": {
+      "registros": 245,
+      "paginas": 3
+    },
+    "220662": {
+      "registros": 240,
+      "paginas": 3
+    },
+    "220663": {
+      "registros": 338,
+      "paginas": 4
+    },
+    "220664": {
+      "registros": 390,
+      "paginas": 4
+    },
+    "220665": {
+      "registros": 368,
+      "paginas": 4
+    },
+    "220666": {
+      "registros": 439,
+      "paginas": 5
+    },
+    "220667": {
+      "registros": 626,
+      "paginas": 7
+    },
+    "220668": {
+      "registros": 487,
+      "paginas": 5
+    },
+    "220669": {
+      "registros": 678,
+      "paginas": 7
+    },
+    "220670": {
+      "registros": 331,
+      "paginas": 4
+    },
+    "220671": {
+      "registros": 201,
+      "paginas": 3
+    },
+    "220672": {
+      "registros": 324,
+      "paginas": 4
+    },
+    "220673": {
+      "registros": 165,
+      "paginas": 2
+    },
+    "220674": {
+      "registros": 248,
+      "paginas": 3
+    },
+    "220675": {
+      "registros": 267,
+      "paginas": 3
+    },
+    "220676": {
+      "registros": 132,
+      "paginas": 2
+    },
+    "220677": {
+      "registros": 173,
+      "paginas": 2
+    },
+    "220681": {
+      "registros": 62,
+      "paginas": 1
+    },
+    "220682": {
+      "registros": 1082,
+      "paginas": 11
+    },
+    "220683": {
+      "registros": 803,
+      "paginas": 9
+    },
+    "220684": {
+      "registros": 438,
+      "paginas": 5
+    },
+    "220685": {
+      "registros": 566,
+      "paginas": 6
+    },
+    "220686": {
+      "registros": 230,
+      "paginas": 3
+    },
+    "220687": {
+      "registros": 441,
+      "paginas": 5
+    },
+    "220688": {
+      "registros": 406,
+      "paginas": 5
+    },
+    "220689": {
+      "registros": 235,
+      "paginas": 3
+    },
+    "220690": {
+      "registros": 297,
+      "paginas": 3
+    },
+    "220691": {
+      "registros": 618,
+      "paginas": 7
+    },
+    "220692": {
+      "registros": 190,
+      "paginas": 2
+    },
+    "220693": {
+      "registros": 455,
+      "paginas": 5
+    },
+    "220694": {
+      "registros": 431,
+      "paginas": 5
+    },
+    "220695": {
+      "registros": 377,
+      "paginas": 4
+    },
+    "220696": {
+      "registros": 268,
+      "paginas": 3
+    },
+    "220697": {
+      "registros": 341,
+      "paginas": 4
+    },
+    "220698": {
+      "registros": 16,
+      "paginas": 1
+    },
+    "220699": {
+      "registros": 293,
+      "paginas": 3
+    },
+    "220700": {
+      "registros": 185,
+      "paginas": 2
+    },
+    "220701": {
+      "registros": 348,
+      "paginas": 4
+    },
+    "220702": {
+      "registros": 279,
+      "paginas": 3
+    },
+    "220703": {
+      "registros": 180,
+      "paginas": 2
+    },
+    "220704": {
+      "registros": 847,
+      "paginas": 9
+    },
+    "220706": {
+      "registros": 492,
+      "paginas": 5
+    },
+    "220707": {
+      "registros": 148,
+      "paginas": 2
+    },
+    "220708": {
+      "registros": 669,
+      "paginas": 7
+    },
+    "220712": {
+      "registros": 381,
+      "paginas": 4
+    },
+    "220713": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "220714": {
+      "registros": 227,
+      "paginas": 3
+    },
+    "220715": {
+      "registros": 162,
+      "paginas": 2
+    },
+    "221148": {
+      "registros": 252,
+      "paginas": 3
+    },
+    "221328": {
+      "registros": 522,
+      "paginas": 6
+    },
+    "221329": {
+      "registros": 144,
+      "paginas": 2
+    },
+    "221338": {
+      "registros": 424,
+      "paginas": 5
+    },
+    "221339": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "221378": {
+      "registros": 10,
+      "paginas": 1
+    },
+    "222429": {
+      "registros": 275,
+      "paginas": 3
+    },
+    "223128": {
+      "registros": 1013,
+      "paginas": 11
+    },
+    "224117": {
+      "registros": 81,
+      "paginas": 1
+    },
+    "224333": {
+      "registros": 847,
+      "paginas": 9
+    },
+    "225386": {
+      "registros": 4,
+      "paginas": 1
+    },
+    "225730": {
+      "registros": 307,
+      "paginas": 4
+    },
+    "226179": {
+      "registros": 429,
+      "paginas": 5
+    },
+    "226708": {
+      "registros": 310,
+      "paginas": 4
+    },
+    "226837": {
+      "registros": 380,
+      "paginas": 4
+    },
+    "227433": {
+      "registros": 302,
+      "paginas": 4
+    },
+    "227660": {
+      "registros": 246,
+      "paginas": 3
+    },
+    "227991": {
+      "registros": 0,
+      "paginas": 1
+    },
+    "229432": {
+      "registros": 656,
+      "paginas": 7
+    },
+    "230088": {
+      "registros": 2,
+      "paginas": 1
+    },
+    "230177": {
+      "registros": 2,
+      "paginas": 1
+    },
+    "230762": {
+      "registros": 451,
+      "paginas": 5
+    },
+    "230764": {
+      "registros": 9,
+      "paginas": 1
+    },
+    "230765": {
+      "registros": 211,
+      "paginas": 3
+    },
+    "230767": {
+      "registros": 638,
+      "paginas": 7
+    },
+    "230768": {
+      "registros": 260,
+      "paginas": 3
+    },
+    "230957": {
+      "registros": 579,
+      "paginas": 6
+    },
+    "231911": {
+      "registros": 724,
+      "paginas": 8
+    },
+    "233218": {
+      "registros": 41,
+      "paginas": 1
+    },
+    "233592": {
+      "registros": 98,
+      "paginas": 1
+    },
+    "233594": {
+      "registros": 284,
+      "paginas": 3
+    },
+    "233598": {
+      "registros": 43,
+      "paginas": 1
+    },
+    "234253": {
+      "registros": 13,
+      "paginas": 1
+    },
+    "234310": {
+      "registros": 21,
+      "paginas": 1
+    },
+    "234388": {
+      "registros": 102,
+      "paginas": 2
+    },
+    "234406": {
+      "registros": 48,
+      "paginas": 1
+    },
+    "234673": {
+      "registros": 29,
+      "paginas": 1
+    },
+    "234788": {
+      "registros": 6,
+      "paginas": 1
+    },
+    "234840": {
+      "registros": 0,
+      "paginas": 1
+    }
+  }
+}

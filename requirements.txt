@@ -1,0 +1,7 @@
+# Python 3.13 (testado com 3.13.5). Instalar com: pip install -r requirements.txt
+requests==2.34.2
+pandas==3.1.0
+pytest==9.1.1
+
+# O próprio pacote do projeto (src/ceap), em modo editável
+-e .

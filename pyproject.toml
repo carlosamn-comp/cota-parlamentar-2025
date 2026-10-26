@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ceap"
+version = "0.1.0"
+description = "Coleta e análise das despesas da cota parlamentar (CEAP) 2025 da Câmara dos Deputados"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.32", "pandas>=2.2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

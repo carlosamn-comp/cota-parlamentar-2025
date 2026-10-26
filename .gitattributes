@@ -1,0 +1,7 @@
+# Fins de linha LF no repositório, em qualquer sistema
+* text=auto eol=lf
+
+# Binários: snapshot comprimido, arquivo anual e figuras
+*.gz binary
+*.zip binary
+*.png binary

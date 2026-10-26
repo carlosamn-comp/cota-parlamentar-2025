@@ -1,0 +1,12 @@
+# Ambiente e caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Saídas da prova de viabilidade (B1): não fazem parte da entrega
+data/poc/
+
+# Arquivo anual oficial: fica fora até decidirmos, no B3, se entra na conferência versionada
+data/externo/

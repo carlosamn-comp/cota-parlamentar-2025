@@ -18,3 +18,7 @@ local/
 
 # Coleta nova feita fora do snapshot versionado (README, "Como rodar")
 data-nova/
+
+# Cópias do hook e da skill para outras ferramentas de IA; têm caminhos desta máquina
+.agents/
+.codex/

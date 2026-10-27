@@ -1,4 +1,8 @@
-"""Conferência entre a API e o arquivo anual oficial da CEAP (subpergunta 5)."""
+"""Conferência entre a API e o arquivo anual oficial da CEAP (capítulo 2 do notebook).
+
+O arquivo anual é uma segunda fonte, publicada pela Câmara separadamente da API. Comparar
+as duas, linha a linha e valor a valor, é o que permite dizer quanto do retrato se confirma.
+"""
 
 from __future__ import annotations
 
@@ -94,10 +98,12 @@ class Confiabilidade:
 
     @property
     def categorias_que_conferem(self) -> int:
+        """Categorias em que linhas e valor batem exatamente."""
         return int(self.por_categoria["confere"].sum())
 
     @property
     def divergentes(self) -> list[str]:
+        """Categorias em que as fontes não batem, em ordem alfabética."""
         return list(self.por_categoria.loc[~self.por_categoria["confere"], "categoria"])
 
     @property
@@ -123,6 +129,7 @@ class Confiabilidade:
         return diferenca, diferenca / int(mensal["centavos_api"].sum())
 
     def meses_divergentes(self, categoria: str) -> int:
+        """Em quantos meses as fontes não batem, na categoria."""
         return int((~self.por_mes[categoria]["confere"]).sum())
 
 

@@ -74,7 +74,7 @@ arquivo anual ──────┘ (conferência da lista)           └── 
 ## Decisões que mudam o resultado
 
 - **Valor líquido, com os negativos:** os 13.319 lançamentos negativos somam −R$ 16,3 milhões; sem eles, as passagens aéreas do SIGEPA ficariam 33,4% maiores.
-- **Dinheiro em centavos inteiros, lidos como `Decimal`:** com float, 18 de 543 valores de uma amostra perdiam 1 centavo.
+- **Dinheiro em centavos inteiros, lidos como `Decimal`:** com float e `int(x * 100)`, 17.719 dos 680.018 valores do snapshot sairiam com 1 centavo de erro.
 - **Nenhum lançamento removido:** 232 linhas idênticas da API são bilhetes distintos, como mostra o arquivo anual.
 - **Fornecedor agrupado pelo CNPJ, nunca pelo nome:** o maior fornecedor aparece com dois nomes.
 

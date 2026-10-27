@@ -41,6 +41,14 @@ def test_valor_fora_do_esperado_interrompe(valor, trecho):
         centavos_exatos(valor, "valor")
 
 
+def test_relatorio_conta_os_valores_que_o_float_converteria_errado(tmp_path):
+    # 0.29 em float vale 0.28999...; int(0.29 * 100) dá 28, e não 29.
+    gravar_snapshot(tmp_path, {1: [registro(valorDocumento=0.29, valorLiquido=0.29, valorGlosa=0.0)]})
+    despesas, relatorio = preparar(tmp_path)
+    assert (relatorio.valores_monetarios, relatorio.valores_que_o_float_erraria) == (3, 2)
+    assert despesas["valor_liquido_centavos"].iloc[0] == 29
+
+
 def test_valores_negativos_sao_mantidos_e_somados(tmp_path):
     gravar_snapshot(tmp_path, {1: [registro(valorLiquido=100.5), registro(codDocumento="2", valorLiquido=-40.25)]})
     despesas, relatorio = preparar(tmp_path)

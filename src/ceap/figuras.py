@@ -35,6 +35,7 @@ TAMANHO = (9.0, 5.2)
 
 
 def aplicar_estilo() -> None:
+    """Estilo comum a todas as figuras. Chamar uma vez, antes de desenhar."""
     plt.rcParams.update(
         {
             # DejaVu Sans vem com o matplotlib: a figura sai igual em qualquer máquina.
@@ -88,6 +89,8 @@ def figura_mensal(tabela: pd.DataFrame, titulo: str, subtitulo: str, rodape: str
     figura, eixo = _nova_figura(titulo, subtitulo, rodape)
     x = np.arange(1, 13)
     milhoes = tabela["centavos"].to_numpy() / 100 / 1e6
+    # Só janeiro fica inteiro no recesso (23/12 a 1º/2 e 18 a 31/7, Constituição, art. 57);
+    # sombrear pedaços de julho e dezembro sugeriria um efeito que a figura não mostra.
     eixo.axvspan(0.5, 1.5, color=LAVAGEM, zorder=0)
     eixo.text(1, milhoes.max() * 1.12, "recesso", ha="center", color=TINTA_SUAVE, fontsize=8.5)
     eixo.plot(x, milhoes, color=DESTAQUE, linewidth=2, solid_capstyle="round", zorder=3)
@@ -114,9 +117,12 @@ def figura_concentracao(
 ) -> Figure:
     """Curvas de participação acumulada; marca onde cada uma atinge `marca` do valor.
 
-    Com `ate` < 1, o eixo x mostra só os maiores fornecedores, onde a curva sobe; o que
-    fica à direita (quantos fornecedores e quanto do valor) é informado no gráfico.
+    Aceita até duas séries, uma para cada cor validada para daltonismo. Com `ate` < 1, o
+    eixo x mostra só os maiores fornecedores, onde a curva sobe; o que fica à direita
+    (quantos fornecedores e quanto do valor) é informado no gráfico.
     """
+    if len(series) > 2:
+        raise ValueError("a paleta validada tem duas cores: no máximo duas séries")
     figura, eixo = _nova_figura(titulo, subtitulo, rodape)
     for (nome, dados), cor in zip(series.items(), (DESTAQUE, SEGUNDA_SERIE), strict=False):
         curva = dados.curva
@@ -165,9 +171,10 @@ def figura_uso_do_teto(
 ) -> Figure:
     """Histogramas da fração do teto anual usada por deputado, com o teto (100%) marcado.
 
-    A primeira série é desenhada em barras, a segunda só pelo contorno, para as duas
-    continuarem legíveis quando se sobrepõem. A escala vai de `de` a `ate`; quantos
-    deputados ficaram abaixo dela é informado no gráfico, para nenhum sumir sem aviso.
+    Recebe exatamente duas séries: a primeira é desenhada em barras, a segunda só pelo
+    contorno, para as duas continuarem legíveis quando se sobrepõem. A escala vai de `de`
+    a `ate`; quantos deputados ficaram fora dela é informado no gráfico, para nenhum sumir
+    sem aviso.
     """
     figura, eixo = _nova_figura(titulo, subtitulo, rodape)
     faixas = np.arange(de, ate + 1e-9, 0.025).tolist()
@@ -177,6 +184,8 @@ def figura_uso_do_teto(
     eixo.axvline(1, color=TINTA_SECUNDARIA, linewidth=1)
     eixo.annotate("teto anual", (1, 1), xycoords=("data", "axes fraction"), xytext=(-6, -2),
                   textcoords="offset points", ha="right", va="top", color=TINTA, fontsize=9)
+    # O nome da série pode trazer a mediana entre parênteses, para a legenda; na nota de
+    # "fora da escala" basta o nome.
     fora = [
         f"{nome.split(' (')[0]}: {int((valores < de).sum())} abaixo de {formatar_percentual(de, 0)}"
         + (f", {int((valores > ate).sum())} acima de {formatar_percentual(ate, 0)}" if (valores > ate).any() else "")
@@ -198,6 +207,7 @@ def figura_uso_do_teto(
 
 
 def salvar(figura: Figure, pasta: Path, nome: str) -> Path:
+    """Grava a figura em PNG, a 200 dpi, e devolve o caminho."""
     pasta.mkdir(parents=True, exist_ok=True)
     caminho = pasta / f"{nome}.png"
     figura.savefig(caminho, dpi=200)

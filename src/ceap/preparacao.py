@@ -28,6 +28,7 @@ CAMPOS_OBRIGATORIOS = frozenset(
      "nomeFornecedor", "cnpjCpfFornecedor", "valorDocumento", "valorGlosa", "valorLiquido",
      "parcela"}
 )
+CAMPOS_DE_VALOR = ("valorDocumento", "valorGlosa", "valorLiquido")
 FORNECEDOR_PF = "Pessoa física"
 NAO_INFORMADO = "NÃO INFORMADO"
 
@@ -46,6 +47,8 @@ class RelatorioPreparacao:
 
     registros_brutos: int
     soma_bruta_centavos: int
+    valores_monetarios: int  # documento, glosa e líquido preenchidos
+    valores_que_o_float_erraria: int  # int(float(x) * 100) daria 1 centavo a mais ou a menos
     linhas_identicas_mantidas: int
     soma_linhas_identicas_centavos: int
     categorias_das_linhas_identicas: tuple[str, ...]
@@ -143,9 +146,12 @@ def preparar_snapshot(snapshot: Snapshot, ano: int = 2025) -> tuple[pd.DataFrame
     )
     nomes_oficiais = {tipo["nome"] for tipo in snapshot.tipos}
     pessoa_fisica = final["fornecedor_tipo"] == "PF"
+    valores_monetarios, erros_com_float = _erros_com_float(snapshot.despesas)
     relatorio = RelatorioPreparacao(
         registros_brutos=len(bruto),
         soma_bruta_centavos=soma_bruta,
+        valores_monetarios=valores_monetarios,
+        valores_que_o_float_erraria=erros_com_float,
         linhas_identicas_mantidas=int(identica.sum()),
         soma_linhas_identicas_centavos=int(bruto.loc[identica, "valorLiquido"].sum()),
         categorias_das_linhas_identicas=tuple(sorted(bruto.loc[identica, "tipoDespesa"].unique())),
@@ -239,6 +245,17 @@ def enriquecer(tabela: pd.DataFrame, deputados: list[dict[str, Any]]) -> pd.Data
     if juntado["uf"].isna().any():
         raise ErroDados("há despesa de deputado que não está na lista de deputados do snapshot")
     return juntado
+
+
+def _erros_com_float(registros: list[dict[str, Any]]) -> tuple[int, int]:
+    """Quantos valores o caminho ingênuo (float e int(x * 100)) converteria errado.
+
+    Não é usado na conta: só mede, nos dados reais, por que a leitura é feita com Decimal.
+    Roda depois de `converter`, que já garantiu valores com no máximo 2 casas.
+    """
+    valores = [r[campo] for r in registros for campo in CAMPOS_DE_VALOR if r[campo] is not None]
+    erros = sum(int(float(valor) * 100) != int(valor * 100) for valor in valores)
+    return len(valores), erros
 
 
 def _linhas(caminho: Path) -> Iterator[dict[str, Any]]:

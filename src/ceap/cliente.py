@@ -16,6 +16,7 @@ import requests
 from ceap.erros import ErroContrato, ErroHTTPPermanente, ErroTransitorioEsgotado
 
 API_CAMARA = "https://dadosabertos.camara.leg.br/api/v2"
+# Teto para o Retry-After: um servidor que pede horas de espera não pode travar a coleta.
 ESPERA_MAXIMA_S = 120.0
 
 Params = dict[str, str | int]
@@ -64,6 +65,7 @@ class ClienteCamara:
     def _get(self, url: str, params: Params | None, aceita: str) -> requests.Response:
         causa = ""
         for tentativa in range(1, self.max_tentativas + 1):
+            # Espera exponencial (1, 2, 4 s com o padrão), a não ser que o servidor diga quanto.
             espera = self.espera_base_s * 2 ** (tentativa - 1)
             try:
                 resposta = self.sessao.get(

@@ -201,6 +201,8 @@ def test_uso_do_teto_recusa_uf_sem_teto():
         (4232300, True, "R$ 42,3 mil"),
         (13000000, True, "R$ 130 mil"),
         (99900, True, "R$ 999"),
+        (99960, True, "R$ 1 mil"),  # R$ 999,60 arredonda para mil: sobe de unidade
+        (99997000, True, "R$ 1 mi"),  # e não "R$ 1.000 mil"
     ],
 )
 def test_formata_reais_no_padrao_brasileiro(centavos, compacto, esperado):
@@ -244,3 +246,17 @@ def test_as_figuras_sao_desenhadas_sem_erro():
     assert all(len(f.axes) == 1 for f in desenhadas)
     for figura in desenhadas:
         figuras.plt.close(figura)
+
+
+def test_contas_sem_base_interrompem_em_vez_de_dividir_por_zero():
+    so_positivos = despesas(("A", 1, "f", 1, 100))
+    with pytest.raises(ErroDados, match="nada a medir"):
+        estornos(so_positivos, "A")
+    with pytest.raises(ErroDados, match="saldo positivo"):
+        concentracao(despesas(("A", 1, "f", 1, -100)))
+
+
+def test_figura_de_concentracao_aceita_no_maximo_duas_series():
+    curva = concentracao(EXEMPLO)
+    with pytest.raises(ValueError, match="duas cores"):
+        figuras.figura_concentracao({"a": curva, "b": curva, "c": curva}, "t", "s", "r")

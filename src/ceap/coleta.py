@@ -57,6 +57,7 @@ def coletar_paginas(
     anunciado = primeira.total_anunciado
     paginas = [primeira]
     vistas = {primeira.url}
+    # Páginas esperadas, mais uma de folga: passar disso indica paginação quebrada.
     limite = anunciado // ITENS_POR_PAGINA + 2
     while proxima := paginas[-1].links.get("next"):
         if proxima in vistas or len(paginas) >= limite:

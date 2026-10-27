@@ -32,4 +32,4 @@ class ColetaIncompleta(ErroColeta):
 
 
 class ErroDados(Exception):
-    """O snapshot ou um valor não passa nas conferências da preparação."""
+    """Os dados não passam numa conferência: snapshot, arquivo anual, referência ou valor."""

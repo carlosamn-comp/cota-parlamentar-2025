@@ -1,6 +1,8 @@
-"""Agregações que alimentam as figuras e os números citados no notebook.
+"""As contas de cada capítulo do notebook e a formatação dos números em português.
 
-Tudo em centavos inteiros. A conversão para reais acontece só na formatação.
+O notebook só chama estas funções e escreve o texto: toda conta tem teste com dados
+sintéticos (tests/test_analise.py). Tudo em centavos inteiros; a conversão para reais
+acontece só na formatação, no fim do arquivo.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ LIMITE_OUTRAS = 0.01
 MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
 MESES_EXTENSO = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
                  "setembro", "outubro", "novembro", "dezembro")
+# Trocadas só como palavra inteira, para "rpa" nunca mexer no meio de outra palavra.
 _SIGLAS = {"sigepa": "SIGEPA", "rpa": "RPA", "distrito federal": "Distrito Federal"}
 # Nomes de exibição escolhidos à mão. O dataset mantém sempre o nome oficial.
 _NOMES_EXIBICAO = {"COMBUSTÍVEIS E LUBRIFICANTES.": "Combustível"}
@@ -41,7 +44,9 @@ class Concentracao:
 
     def fornecedores_para(self, fracao_valor: float) -> int:
         """Quantos fornecedores, dos maiores para os menores, somam `fracao_valor` do total."""
-        return int((self.acumulado < fracao_valor).sum()) + 1
+        # min(): com fracao_valor = 1, o arredondamento do float pode deixar o último
+        # acumulado em 0,999...; a resposta nunca passa do total de fornecedores.
+        return min(int((self.acumulado < fracao_valor).sum()) + 1, self.fornecedores)
 
     def fracao_para(self, fracao_valor: float) -> float:
         """A mesma conta, como fração do número de fornecedores."""
@@ -54,7 +59,7 @@ def nome_curto(categoria: str) -> str:
         return _NOMES_EXIBICAO[categoria]
     texto = re.sub(r"\s*,\s*", ", ", categoria).strip().rstrip(".").lower()
     for minusculo, correto in _SIGLAS.items():
-        texto = texto.replace(minusculo, correto)
+        texto = re.sub(rf"\b{minusculo}\b", correto, texto)
     return texto[:1].upper() + texto[1:]
 
 
@@ -72,6 +77,7 @@ def juntar_em_frase(itens: Iterable[str]) -> str:
 
 
 def eh_passagem_aerea(despesas: pd.DataFrame) -> pd.Series:
+    """Marca as linhas de passagem aérea, em qualquer modalidade (SIGEPA, RPA, reembolso...)."""
     return despesas["categoria"].str.startswith(PREFIXO_PASSAGEM_AEREA)
 
 
@@ -109,6 +115,7 @@ class Estornos:
 
     @property
     def fracao_na_categoria(self) -> float:
+        """Parte do valor negativo que está na categoria."""
         return self.centavos_na_categoria / self.centavos
 
 
@@ -117,6 +124,8 @@ def estornos(despesas: pd.DataFrame, categoria: str) -> Estornos:
     negativos = despesas[despesas[VALOR] < 0]
     na_categoria = int(negativos.loc[negativos["categoria"] == categoria, VALOR].sum())
     liquido_da_categoria = int(despesas.loc[despesas["categoria"] == categoria, VALOR].sum())
+    if negativos.empty or liquido_da_categoria <= 0:
+        raise ErroDados(f"sem negativos, ou sem valor líquido positivo em {categoria!r}: nada a medir")
     return Estornos(
         lancamentos=len(negativos),
         centavos=int(negativos[VALOR].sum()),
@@ -137,14 +146,17 @@ class MenorMes:
 
     @property
     def nome(self) -> str:
+        """Nome do mês por extenso, em minúsculas."""
         return MESES_EXTENSO[self.mes - 1]
 
     @property
     def centavos(self) -> int:
+        """Valor do mês."""
         return int(self.meses.loc[self.meses["mes"] == self.mes, "centavos"].iloc[0])
 
     @property
     def outros(self) -> pd.Series:
+        """Valor de cada um dos outros 11 meses."""
         return self.meses.loc[self.meses["mes"] != self.mes, "centavos"]
 
     @property
@@ -171,6 +183,8 @@ def concentracao(despesas: pd.DataFrame) -> Concentracao:
     # Um saldo zero ou negativo (estorno maior que a despesa) não tem lugar numa curva de
     # participação acumulada: fica de fora e é informado.
     positivos = saldo[saldo > 0].sort_values(ascending=False)
+    if positivos.empty:
+        raise ErroDados("nenhum fornecedor com saldo positivo: não há curva a desenhar")
     fora = saldo[saldo <= 0]
     acumulado = positivos.cumsum() / positivos.sum()
     quantidade = len(positivos)
@@ -206,6 +220,7 @@ def _nome_mais_frequente(nomes: pd.Series) -> str:
 
 
 def fornecedores_com_mais_de_um_nome(despesas: pd.DataFrame) -> int:
+    """Quantos CNPJs aparecem com mais de uma grafia de nome (docs/problemas.md, item 12)."""
     return int((despesas.groupby("fornecedor_id")["fornecedor_nome"].nunique() > 1).sum())
 
 
@@ -236,6 +251,7 @@ class FornecedoresDaCategoria:
 
     @property
     def fracao_fornecedores_de_um_so_deputado(self) -> float:
+        """Parte dos fornecedores da categoria que atende um só deputado."""
         return self.fornecedores_de_um_so_deputado / self.fornecedores
 
 
@@ -310,6 +326,7 @@ class UsoDoTeto:
     fora_por_meses: int  # com despesa em menos de 12 meses: mandato provavelmente parcial
 
     def acima_do_teto(self, coluna: str = "fracao") -> int:
+        """Quantos deputados passam de 100% do teto anual, com todas as despesas ou sem as aéreas."""
         return int((self.por_deputado[coluna] > 1).sum())
 
 
@@ -351,17 +368,24 @@ def uso_do_teto(despesas: pd.DataFrame, tetos: pd.DataFrame) -> UsoDoTeto:
     return UsoDoTeto(tabela, deputados_com_despesa=len(meses), fora_por_meses=int((meses < 12).sum()))
 
 
+# Formatação: números em português, só na hora de exibir.
+
+
 def formatar_reais(centavos: int, compacto: bool = False) -> str:
     """Valor em reais no formato brasileiro: R$ 1.234,56 ou, compacto, R$ 1,2 mi."""
     sinal = "-" if centavos < 0 else ""
     if compacto:
         reais = abs(centavos) / 100
-        for limite, sufixo in ((1e9, "bi"), (1e6, "mi"), (1e3, "mil")):
-            if reais >= limite:
-                valor = round(reais / limite, 1)
-                casas = 0 if valor.is_integer() else 1  # "R$ 130 mil", não "R$ 130,0 mil"
-                return f"{sinal}R$ {formatar_numero(valor, casas)} {sufixo}"
-        return f"{sinal}R$ {formatar_numero(reais, 0)}"
+        if round(reais) < 1000:
+            return f"{sinal}R$ {formatar_numero(reais, 0)}"
+        # A menor unidade em que o valor, já arredondado, fica abaixo de 1.000: assim
+        # R$ 999.970 vira "R$ 1 mi", e não "R$ 1.000 mil".
+        for limite, sufixo in ((1e3, "mil"), (1e6, "mi"), (1e9, "bi")):
+            valor = round(reais / limite, 1)
+            if valor < 1000 or sufixo == "bi":
+                break
+        casas = 0 if valor.is_integer() else 1  # "R$ 130 mil", não "R$ 130,0 mil"
+        return f"{sinal}R$ {formatar_numero(valor, casas)} {sufixo}"
     inteiro, resto = divmod(abs(int(centavos)), 100)  # exato: sem float
     return f"{sinal}R$ {inteiro:,}".replace(",", ".") + f",{resto:02d}"
 
@@ -372,6 +396,7 @@ def formatar_inteiro(numero: int) -> str:
 
 
 def formatar_percentual(fracao: float, casas: int = 1) -> str:
+    """Fração como percentual brasileiro: 0,3894 vira 38,9%."""
     return f"{formatar_numero(fracao * 100, casas)}%"
 
 

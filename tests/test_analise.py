@@ -15,9 +15,11 @@ from ceap.analise import (
     formatar_percentual,
     formatar_reais,
     fornecedores_com_mais_de_um_nome,
+    fornecedores_da_categoria,
     juntar_em_frase,
     ler_tetos,
     maiores_fornecedores,
+    pela_raiz_do_cnpj,
     nome_curto,
     nome_em_frase,
     por_categoria,
@@ -80,6 +82,37 @@ def test_maiores_fornecedores_agrupam_pelo_cnpj_e_usam_o_nome_mais_frequente():
     assert tabela.iloc[0][["fornecedor_id", "nome", "centavos"]].tolist() == ["x", "LATAM", 600]
     assert tabela.iloc[0]["participacao"] == pytest.approx(600 / 650)
     assert fornecedores_com_mais_de_um_nome(dados) == 1
+
+
+def test_raiz_do_cnpj_junta_filiais_e_mantem_pessoa_fisica():
+    dados = pd.DataFrame(
+        {
+            "fornecedor_id": ["11222333000144", "11222333000225", "99888777000166", "PF-1"],
+            "fornecedor_tipo": ["PJ", "PJ", "PJ", "PF"],
+            "valor_liquido_centavos": [10, 20, 30, 40],
+        }
+    )
+    assert list(pela_raiz_do_cnpj(dados)["fornecedor_id"]) == ["11222333", "11222333", "99888777", "PF-1"]
+    assert list(dados["fornecedor_id"])[0] == "11222333000144"  # não altera a tabela original
+
+
+def test_fornecedores_da_categoria_medem_dependencia_de_cada_deputado():
+    linhas = [
+        ("X", 1, "f1", 1, 70), ("X", 1, "f2", 1, 30),  # deputado 1: f1 com 70%
+        ("X", 1, "f3", 2, 100),  # deputado 2: um só fornecedor
+        ("X", 1, "f1", 3, 50), ("X", 1, "f4", 3, 50),  # deputado 3: ninguém passa da metade
+        ("Y", 1, "f9", 3, 1000),  # outra categoria: não entra
+    ]
+    dados = despesas(*linhas).assign(fornecedor_nome=lambda d: d["fornecedor_id"].str.upper())
+    resultado = fornecedores_da_categoria(dados, "X", quantidade=1)
+    assert (resultado.centavos, resultado.fornecedores, resultado.deputados) == (300, 4, 3)
+    assert resultado.maiores.iloc[0][["nome", "centavos"]].tolist() == ["F1", 120]
+    assert resultado.maiores.iloc[0]["participacao"] == pytest.approx(0.4)
+    assert (resultado.deputados_com_fornecedor_dominante, resultado.deputados_com_um_so_fornecedor) == (2, 1)
+    assert resultado.fornecedores_de_um_so_deputado == 3  # f2, f3 e f4; f1 atende dois
+    assert resultado.fracao_valor_de_um_so_deputado == pytest.approx(180 / 300)
+    with pytest.raises(ErroDados, match="nenhuma despesa"):
+        fornecedores_da_categoria(dados, "Z")
 
 
 def test_valor_por_deputado_mes_conta_so_meses_com_despesa():
@@ -172,6 +205,7 @@ def test_as_figuras_sao_desenhadas_sem_erro():
         figuras.figura_categorias(por_categoria(EXEMPLO), *textos, destaque=["A"]),
         figuras.figura_mensal(por_mes(EXEMPLO), *textos),
         figuras.figura_concentracao({"todos": concentracao(EXEMPLO)}, *textos),
+        figuras.figura_concentracao({"todos": concentracao(EXEMPLO)}, *textos, ate=0.5),
         figuras.figura_uso_do_teto(
             {"a": pd.Series([0.3, 0.9, 1.05]), "b": pd.Series([0.5, 0.8, 1.2])}, *textos
         ),

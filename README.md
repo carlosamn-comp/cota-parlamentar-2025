@@ -12,7 +12,7 @@ Snapshot de 26/10/2026: 226.673 lançamentos de 555 deputados, somando R$ 261,6 
 
 1. **Divulgação da atividade parlamentar é a maior categoria:** 38,9% do valor, 2,1 vezes a segunda (passagens aéreas).
 2. **Janeiro, mês de recesso, teve o menor valor:** 20,2% abaixo da média dos outros meses. É uma coincidência no tempo, não uma causa demonstrada.
-3. **Poucos fornecedores concentram o dinheiro:** 6,6% deles recebem 80% do valor. Sem as passagens aéreas a concentração quase não muda (8,0%).
+3. **Poucos fornecedores concentram o total, mas a divulgação se espalha:** 6,6% deles recebem 80% do valor (7,0% juntando as filiais pela raiz do CNPJ). Na divulgação, a maior categoria, 87,6% dos fornecedores atendem um só deputado e somam 69,1% do valor; o maior, o Facebook, tem 3,2%.
 4. **Os deputados gastam perto do teto do seu estado:** entre os 482 com despesa nos 12 meses, metade usou 98,6% ou mais do teto anual. Sem as passagens aéreas, parte das quais fica fora da cota, a mediana cai para 80,5%.
 5. **Nenhuma fonte está completa sozinha:** 18 de 21 categorias batem com o arquivo anual oficial, mas o arquivo não traz R$ 21,4 milhões em passagens de agosto a dezembro, e a API tem menos telefonia que o arquivo.
 

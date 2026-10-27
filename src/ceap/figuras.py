@@ -17,7 +17,7 @@ import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter, PercentFormatter
 
-from ceap.analise import Concentracao, formatar_percentual, formatar_reais
+from ceap.analise import Concentracao, formatar_inteiro, formatar_percentual, formatar_reais
 
 SUPERFICIE = "#fcfcfb"
 TINTA = "#0b0b0b"
@@ -106,9 +106,14 @@ def figura_mensal(tabela: pd.DataFrame, titulo: str, subtitulo: str, rodape: str
 
 
 def figura_concentracao(
-    series: dict[str, Concentracao], titulo: str, subtitulo: str, rodape: str, marca: float = 0.8
+    series: dict[str, Concentracao], titulo: str, subtitulo: str, rodape: str, marca: float = 0.8,
+    ate: float = 1.0,
 ) -> Figure:
-    """Curvas de participação acumulada; marca onde cada uma atinge `marca` do valor."""
+    """Curvas de participação acumulada; marca onde cada uma atinge `marca` do valor.
+
+    Com `ate` < 1, o eixo x mostra só os maiores fornecedores, onde a curva sobe; o que
+    fica à direita (quantos fornecedores e quanto do valor) é informado no gráfico.
+    """
     figura, eixo = _nova_figura(titulo, subtitulo, rodape)
     for (nome, dados), cor in zip(series.items(), (DESTAQUE, SEGUNDA_SERIE)):
         curva = dados.curva
@@ -116,15 +121,29 @@ def figura_concentracao(
         necessarios = dados.fornecedores_para(marca)
         x_marca = necessarios / dados.fornecedores
         eixo.scatter([x_marca], [marca], s=40, color=cor, edgecolor=SUPERFICIE, linewidth=2, zorder=4)
+        # A primeira curva sobe antes: o rótulo dela vai acima e à esquerda do ponto, e o da
+        # segunda, abaixo e à direita, onde nenhuma das duas linhas passa.
+        primeira = cor == DESTAQUE
         eixo.annotate(
             f"{formatar_percentual(x_marca)} dos fornecedores",
-            (x_marca, marca), xytext=(12, -4 if cor == DESTAQUE else -18), textcoords="offset points",
-            color=TINTA_SECUNDARIA, fontsize=9, va="center",
+            (x_marca, marca), xytext=(-8, 8) if primeira else (8, -8), textcoords="offset points",
+            color=TINTA_SECUNDARIA, fontsize=9, ha="right" if primeira else "left",
+            va="bottom" if primeira else "top",
         )
     eixo.axhline(marca, color=EIXO, linewidth=0.8, zorder=0)
-    eixo.text(1.0, marca + 0.02, f"{formatar_percentual(marca, 0)} do valor", ha="right",
+    eixo.text(ate, marca + 0.02, f"{formatar_percentual(marca, 0)} do valor", ha="right",
               color=TINTA_SUAVE, fontsize=8.5)
-    eixo.set_xlim(0, 1)
+    if ate < 1:
+        fora = []
+        for nome, dados in series.items():
+            mostrados = int(ate * dados.fornecedores)
+            restantes = dados.fornecedores - mostrados
+            fracao_restante = 1 - (float(dados.acumulado.iloc[mostrados - 1]) if mostrados else 0.0)
+            fora.append(f"{nome}: {formatar_inteiro(restantes)} fornecedores, "
+                        f"{formatar_percentual(fracao_restante)} do valor")
+        eixo.text(0.99, 0.42, f"À direita de {formatar_percentual(ate, 0)}, fora do gráfico:\n" + "\n".join(fora),
+                  transform=eixo.transAxes, ha="right", va="top", color=TINTA_SUAVE, fontsize=8.5)
+    eixo.set_xlim(0, ate)
     eixo.set_ylim(0, 1.02)
     eixo.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     eixo.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))

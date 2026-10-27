@@ -132,6 +132,62 @@ def fornecedores_com_mais_de_um_nome(despesas: pd.DataFrame) -> int:
     return int((despesas.groupby("fornecedor_id")["fornecedor_nome"].nunique() > 1).sum())
 
 
+def pela_raiz_do_cnpj(despesas: pd.DataFrame) -> pd.DataFrame:
+    """As mesmas despesas, com o fornecedor PJ identificado pela raiz do CNPJ.
+
+    Os 8 primeiros dígitos do CNPJ identificam a empresa; os 6 seguintes, a filial. Agrupar
+    pela raiz junta as filiais e testa se a concentração depende de como contamos fornecedores.
+    Pessoa física continua com o apelido `PF-n`.
+    """
+    pessoa_juridica = despesas["fornecedor_tipo"] == "PJ"
+    raiz = despesas["fornecedor_id"].where(~pessoa_juridica, despesas["fornecedor_id"].str[:8])
+    return despesas.assign(fornecedor_id=raiz)
+
+
+@dataclass(frozen=True)
+class FornecedoresDaCategoria:
+    """Para quem vai o dinheiro de uma categoria, e quanto cada deputado depende de um fornecedor."""
+
+    centavos: int
+    fornecedores: int
+    deputados: int
+    maiores: pd.DataFrame  # como em `maiores_fornecedores`, com a participação na categoria
+    deputados_com_fornecedor_dominante: int  # um único fornecedor com mais da metade do seu gasto
+    deputados_com_um_so_fornecedor: int
+    fornecedores_de_um_so_deputado: int
+    fracao_valor_de_um_so_deputado: float  # parte do valor que vai a esses fornecedores
+
+
+def fornecedores_da_categoria(
+    despesas: pd.DataFrame, categoria: str, quantidade: int = 5
+) -> FornecedoresDaCategoria:
+    """Maiores fornecedores de uma categoria e a dependência de cada deputado em relação a eles."""
+    dados = despesas[despesas["categoria"] == categoria]
+    if dados.empty:
+        raise ErroDados(f"nenhuma despesa na categoria {categoria!r}")
+    por_par = dados.groupby(["id_deputado", "fornecedor_id"])[VALOR].sum()
+    total_do_deputado = por_par.groupby(level="id_deputado").sum()
+    maior_do_deputado = por_par.groupby(level="id_deputado").max()
+    # Com estornos, o total de um deputado pode ser zero ou negativo; a fração só faz
+    # sentido com total positivo, e os outros não contam como dominados por ninguém.
+    positivo = total_do_deputado > 0
+    dominante = maior_do_deputado[positivo] / total_do_deputado[positivo] > 0.5
+    deputados_por_fornecedor = dados.groupby("fornecedor_id")["id_deputado"].nunique()
+    exclusivos = deputados_por_fornecedor[deputados_por_fornecedor == 1].index
+    return FornecedoresDaCategoria(
+        centavos=int(dados[VALOR].sum()),
+        fornecedores=len(deputados_por_fornecedor),
+        deputados=len(total_do_deputado),
+        maiores=maiores_fornecedores(dados, quantidade),
+        deputados_com_fornecedor_dominante=int(dominante.sum()),
+        deputados_com_um_so_fornecedor=int((por_par.groupby(level="id_deputado").size() == 1).sum()),
+        fornecedores_de_um_so_deputado=len(exclusivos),
+        fracao_valor_de_um_so_deputado=float(
+            dados.loc[dados["fornecedor_id"].isin(exclusivos), VALOR].sum() / dados[VALOR].sum()
+        ),
+    )
+
+
 def por_deputado_mes(despesas: pd.DataFrame) -> pd.Series:
     """Valor de cada deputado em cada mês em que ele teve alguma despesa."""
     return despesas.groupby(["id_deputado", "mes"])[VALOR].sum()

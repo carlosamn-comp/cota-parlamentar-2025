@@ -50,7 +50,7 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | D15 | Storytelling | D | Notebook: resumo → contexto → confiabilidade → capítulos → limites | `notebooks/analise.ipynb` | 🔎 ver evidência |
 | D16 | Contextualizar as escolhas analíticas | D | Caixas de decisão no notebook | Seções 1 e 2 | ✅ |
 | D17 | Narrativa coerente | D | Cada capítulo responde a uma subpergunta | Seções 3 a 7 | 🔎 ver evidência |
-| D18 | Insights relevantes e criativos | D | Uso do teto anual por UF, com e sem passagens aéreas; curva com e sem passagens; API comparada com o arquivo anual | Achados 3, 4 e 5 | 🔎 ver evidência |
+| D18 | Insights relevantes e criativos | D | Uso do teto anual por UF, com e sem passagens aéreas; curva com e sem passagens e pela raiz do CNPJ; divulgação por fornecedor e por deputado; API comparada com o arquivo anual | Achados 3, 4 e 5 | 🔎 ver evidência |
 | D19 | Visualizações informativas e bonitas | D | Padrão visual único, cores validadas para daltonismo | `reports/figures` | 🔎 ver evidência |
 | D20 | Comunicar os problemas | D | `docs/problemas.md` | 13 problemas com evidência | ✅ |
 | D21 | Documentar as soluções | D | `docs/problemas.md` | Coluna "solução" | ✅ |

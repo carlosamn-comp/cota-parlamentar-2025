@@ -318,7 +318,11 @@ def retrato_fornecedores(despesas: pd.DataFrame, quantidade: int = 5) -> Retrato
 
 @dataclass(frozen=True)
 class UsoDoTeto:
-    """Total do ano de cada deputado em relação a 12 vezes o teto mensal da UF dele."""
+    """Total do ano de cada deputado em relação a 12 vezes o teto-base mensal da UF dele.
+
+    Teto-base é o valor do anexo do Ato, sem os adicionais por cargo: a comparação é uma
+    aproximação do uso da cota, não a medida do limite de cada deputado.
+    """
 
     # id_deputado, uf, centavos, centavos_sem_aereas, teto_anual_centavos, fracao, fracao_sem_aereas
     por_deputado: pd.DataFrame
@@ -326,7 +330,7 @@ class UsoDoTeto:
     fora_por_meses: int  # com despesa em menos de 12 meses: mandato provavelmente parcial
 
     def acima_do_teto(self, coluna: str = "fracao") -> int:
-        """Quantos deputados passam de 100% do teto anual, com todas as despesas ou sem as aéreas."""
+        """Quantos deputados passam de 100% do teto-base anual, com todas as despesas ou sem as aéreas."""
         return int((self.por_deputado[coluna] > 1).sum())
 
 

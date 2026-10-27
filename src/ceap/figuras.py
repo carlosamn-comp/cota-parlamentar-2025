@@ -169,7 +169,7 @@ def figura_uso_do_teto(
     series: dict[str, pd.Series], titulo: str, subtitulo: str, rodape: str,
     de: float = 0.4, ate: float = 1.15,
 ) -> Figure:
-    """Histogramas da fração do teto anual usada por deputado, com o teto (100%) marcado.
+    """Histogramas das despesas de cada deputado como fração do teto-base anual (100% marcado).
 
     Recebe exatamente duas séries: a primeira é desenhada em barras, a segunda só pelo
     contorno, para as duas continuarem legíveis quando se sobrepõem. A escala vai de `de`
@@ -182,7 +182,7 @@ def figura_uso_do_teto(
     eixo.hist(barras, bins=faixas, color=DESTAQUE, edgecolor=SUPERFICIE, linewidth=1.5, label=nome_barras)
     eixo.hist(contorno, bins=faixas, histtype="step", color=SEGUNDA_SERIE, linewidth=2, label=nome_contorno)
     eixo.axvline(1, color=TINTA_SECUNDARIA, linewidth=1)
-    eixo.annotate("teto anual", (1, 1), xycoords=("data", "axes fraction"), xytext=(-6, -2),
+    eixo.annotate("teto-base anual (referência)", (1, 1), xycoords=("data", "axes fraction"), xytext=(-6, -2),
                   textcoords="offset points", ha="right", va="top", color=TINTA, fontsize=9)
     # O nome da série pode trazer a mediana entre parênteses, para a legenda; na nota de
     # "fora da escala" basta o nome.
@@ -197,7 +197,7 @@ def figura_uso_do_teto(
                   ha="left", va="top", color=TINTA_SUAVE, fontsize=8.5)
     eixo.set_xlim(de, ate)
     eixo.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-    eixo.set_xlabel("Total de 2025 em relação a 12 vezes o teto mensal da UF (faixas de 2,5 pontos)")
+    eixo.set_xlabel("Total de 2025 em relação a 12 vezes o teto-base mensal da UF (faixas de 2,5 pontos)")
     eixo.set_ylabel("Deputados")
     eixo.grid(axis="y")
     eixo.set_axisbelow(True)

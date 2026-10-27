@@ -13,13 +13,13 @@ Snapshot de 26/10/2026: 226.673 lançamentos de 555 deputados, somando R$ 261,6 
 1. **Divulgação da atividade parlamentar é a maior categoria:** 38,9% do valor, 2,1 vezes a segunda (passagens aéreas).
 2. **Janeiro, mês de recesso, teve o menor valor:** 20,2% abaixo da média dos outros meses. É uma coincidência no tempo, não uma causa demonstrada.
 3. **Poucos fornecedores concentram o total, mas a divulgação se espalha:** 6,6% deles recebem 80% do valor (7,0% juntando as filiais pela raiz do CNPJ). Na divulgação, a maior categoria, 87,6% dos fornecedores atendem um só deputado e somam 69,1% do valor; o maior, o Facebook, tem 3,2%.
-4. **Os deputados gastam perto do teto do seu estado:** entre os 482 com despesa nos 12 meses, metade usou 98,6% ou mais do teto anual. Sem as passagens aéreas, parte das quais fica fora da cota, a mediana cai para 80,5%.
+4. **A mediana das despesas equivale a 98,6% do teto-base anual da UF:** é uma aproximação, feita para os 482 deputados com despesa nos 12 meses. O teto-base é o valor do anexo, sem adicionais por cargo. Sem as passagens aéreas, parte das quais fica fora da cota, a mediana cai para 80,5%.
 5. **As duas fontes oficiais divergem em 3 das 21 categorias:** a API tem R$ 21,4 milhões a mais em passagens SIGEPA, toda a diferença de agosto a dezembro, e R$ 822,7 mil a menos em telefonia; a complementação do auxílio-moradia só aparece no arquivo anual. A conferência compara número de linhas e soma, não cada lançamento, e a origem das diferenças não foi confirmada.
 
 | | |
 |---|---|
 | ![Valor por categoria](reports/figures/1-categorias.png) | ![Valor por mês](reports/figures/2-mensal.png) |
-| ![Concentração em fornecedores](reports/figures/3-concentracao.png) | ![Uso do teto anual por deputado](reports/figures/4-uso-do-teto.png) |
+| ![Concentração em fornecedores](reports/figures/3-concentracao.png) | ![Despesas em relação ao teto-base anual](reports/figures/4-uso-do-teto.png) |
 
 ## Como rodar
 

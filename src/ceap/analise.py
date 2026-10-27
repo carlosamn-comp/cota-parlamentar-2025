@@ -8,11 +8,15 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from ceap.erros import ErroDados
+
 VALOR = "valor_liquido_centavos"
+UNIDADES_DA_FEDERACAO = 27
 PREFIXO_PASSAGEM_AEREA = "PASSAGEM AÉREA"
 # Regra fixada antes de olhar os dados: categoria com menos de 1% do total vai para "Outras".
 LIMITE_OUTRAS = 0.01
@@ -131,6 +135,57 @@ def fornecedores_com_mais_de_um_nome(despesas: pd.DataFrame) -> int:
 def por_deputado_mes(despesas: pd.DataFrame) -> pd.Series:
     """Valor de cada deputado em cada mês em que ele teve alguma despesa."""
     return despesas.groupby(["id_deputado", "mes"])[VALOR].sum()
+
+
+@dataclass(frozen=True)
+class UsoDoTeto:
+    """Total do ano de cada deputado em relação a 12 vezes o teto mensal da UF dele."""
+
+    # id_deputado, uf, centavos, centavos_sem_aereas, teto_anual_centavos, fracao, fracao_sem_aereas
+    por_deputado: pd.DataFrame
+    deputados_com_despesa: int
+    fora_por_meses: int  # com despesa em menos de 12 meses: mandato provavelmente parcial
+
+    def acima_do_teto(self, coluna: str = "fracao") -> int:
+        return int((self.por_deputado[coluna] > 1).sum())
+
+
+def ler_tetos(caminho: Path) -> pd.DataFrame:
+    """Teto mensal da cota por UF, transcrito do anexo do Ato da Mesa nº 43/2009."""
+    tabela = pd.read_csv(caminho, dtype={"uf": str, "teto_mensal_centavos": "int64"})
+    if (
+        len(tabela) != UNIDADES_DA_FEDERACAO
+        or tabela["uf"].duplicated().any()
+        or (tabela["teto_mensal_centavos"] <= 0).any()
+    ):
+        raise ErroDados(f"{caminho} precisa de um teto positivo para cada uma das 27 UFs")
+    return tabela[["uf", "teto_mensal_centavos"]]
+
+
+def uso_do_teto(despesas: pd.DataFrame, tetos: pd.DataFrame) -> UsoDoTeto:
+    """Compara o total do ano de cada deputado com 12 vezes o teto mensal da sua UF.
+
+    O saldo não usado se acumula ao longo do ano (art. 13 do Ato), então a comparação justa
+    é a anual. Só entram deputados com despesa nos 12 meses: o snapshot não tem as datas de
+    exercício, e um mandato parcial teria um teto proporcional (art. 12) que não sabemos
+    calcular. A coluna sem passagens aéreas é uma análise de sensibilidade: parte dos
+    trechos aéreos fica fora da cota (art. 2º, § 3º), e a API não diz quais.
+    """
+    meses = despesas.groupby("id_deputado")["mes"].nunique()
+    ano_inteiro = despesas[despesas["id_deputado"].isin(meses[meses == 12].index)]
+    chave = ["id_deputado", "uf"]
+    total = ano_inteiro.groupby(chave)[VALOR].sum().rename("centavos")
+    sem_aereas = (
+        ano_inteiro[~eh_passagem_aerea(ano_inteiro)].groupby(chave)[VALOR].sum().rename("centavos_sem_aereas")
+    )
+    tabela = pd.concat([total, sem_aereas], axis=1).fillna(0).astype("int64").reset_index()
+    tabela = tabela.merge(tetos, on="uf", how="left", validate="many_to_one")
+    if tabela["teto_mensal_centavos"].isna().any():
+        raise ErroDados("há deputado de uma UF sem teto no arquivo de referência")
+    tabela["teto_anual_centavos"] = 12 * tabela.pop("teto_mensal_centavos").astype("int64")
+    tabela["fracao"] = tabela["centavos"] / tabela["teto_anual_centavos"]
+    tabela["fracao_sem_aereas"] = tabela["centavos_sem_aereas"] / tabela["teto_anual_centavos"]
+    return UsoDoTeto(tabela, deputados_com_despesa=len(meses), fora_por_meses=int((meses < 12).sum()))
 
 
 def formatar_reais(centavos: int, compacto: bool = False) -> str:

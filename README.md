@@ -13,13 +13,13 @@ Snapshot de 26/10/2026: 226.673 lançamentos de 555 deputados, somando R$ 261,6 
 1. **Divulgação da atividade parlamentar é a maior categoria:** 38,9% do valor, 2,1 vezes a segunda (passagens aéreas).
 2. **Janeiro, mês de recesso, teve o menor valor:** 20,2% abaixo da média dos outros meses. É uma coincidência no tempo, não uma causa demonstrada.
 3. **Poucos fornecedores concentram o dinheiro:** 6,6% deles recebem 80% do valor. Sem as passagens aéreas a concentração quase não muda (8,0%).
-4. **O gasto mensal por deputado é parecido:** metade dos deputado-meses fica entre R$ 34,2 mil e R$ 49,9 mil.
+4. **Os deputados gastam perto do teto do seu estado:** entre os 482 com despesa nos 12 meses, metade usou 98,6% ou mais do teto anual. Sem as passagens aéreas, parte das quais fica fora da cota, a mediana cai para 80,5%.
 5. **Nenhuma fonte está completa sozinha:** 18 de 21 categorias batem com o arquivo anual oficial, mas o arquivo não traz R$ 21,4 milhões em passagens de agosto a dezembro, e a API tem menos telefonia que o arquivo.
 
 | | |
 |---|---|
 | ![Valor por categoria](reports/figures/1-categorias.png) | ![Valor por mês](reports/figures/2-mensal.png) |
-| ![Concentração em fornecedores](reports/figures/3-concentracao.png) | ![Valor por deputado-mês](reports/figures/4-distribuicao.png) |
+| ![Concentração em fornecedores](reports/figures/3-concentracao.png) | ![Uso do teto anual por deputado](reports/figures/4-uso-do-teto.png) |
 
 ## Como rodar
 
@@ -74,7 +74,7 @@ Todas as decisões, com a evidência de cada uma: [`docs/metodologia.md`](docs/m
 
 ## Problemas encontrados
 
-A API devolve lista vazia sem erro quando falta `idLegislatura`, corta páginas acima de 100 itens sem avisar e diverge do arquivo anual em 3 categorias. São 12 problemas no total, cada um com evidência, impacto e solução: [`docs/problemas.md`](docs/problemas.md).
+A API devolve lista vazia sem erro quando falta `idLegislatura`, corta páginas acima de 100 itens sem avisar e diverge do arquivo anual em 3 categorias. São 13 problemas no total, cada um com evidência, impacto e solução: [`docs/problemas.md`](docs/problemas.md).
 
 ## Limitações
 

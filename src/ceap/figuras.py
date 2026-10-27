@@ -1,4 +1,4 @@
-"""As 4 figuras do notebook, num padrão visual único.
+"""As figuras do notebook, num padrão visual único.
 
 Padrão: uma cor de destaque e cinza para o resto; marcas finas; grade em linha fina e
 discreta; título com a conclusão, subtítulo com métrica e período, rodapé com a fonte.
@@ -137,36 +137,41 @@ def figura_concentracao(
     return figura
 
 
-def figura_distribuicao(
-    valores_centavos: pd.Series, titulo: str, subtitulo: str, rodape: str, ate_mil: int = 130
+def figura_uso_do_teto(
+    series: dict[str, pd.Series], titulo: str, subtitulo: str, rodape: str,
+    de: float = 0.4, ate: float = 1.15,
 ) -> Figure:
-    """Histograma do valor por deputado-mês, com a mediana marcada.
+    """Histogramas da fração do teto anual usada por deputado, com o teto (100%) marcado.
 
-    A escala vai de 0 a `ate_mil` mil reais; quantos valores ficaram fora dela é
-    informado no próprio gráfico, para a cauda não sumir sem aviso.
+    A primeira série é desenhada em barras, a segunda só pelo contorno, para as duas
+    continuarem legíveis quando se sobrepõem. A escala vai de `de` a `ate`; quantos
+    deputados ficaram abaixo dela é informado no gráfico, para nenhum sumir sem aviso.
     """
     figura, eixo = _nova_figura(titulo, subtitulo, rodape)
-    mil = valores_centavos.to_numpy() / 100 / 1000
-    largura = 5
-    eixo.hist(mil, bins=np.arange(0, ate_mil + largura, largura), color=DESTAQUE,
-              edgecolor=SUPERFICIE, linewidth=1.5)
-    abaixo, acima = int((mil < 0).sum()), int((mil > ate_mil).sum())
-    if abaixo or acima:
-        eixo.text(1, 0.6, f"Fora da escala:\n{acima} acima de R$ {ate_mil} mil\n{abaixo} negativos",
-                  transform=eixo.transAxes, ha="right", va="top", color=TINTA_SUAVE, fontsize=8.5)
-    mediana_centavos = int(np.median(valores_centavos))
-    mediana = mediana_centavos / 100 / 1000
-    eixo.axvline(mediana, color=TINTA_SECUNDARIA, linewidth=1)
-    eixo.annotate(f"mediana: {formatar_reais(mediana_centavos, compacto=True)}", (mediana, 1),
-                  xycoords=("data", "axes fraction"), xytext=(6, -2), textcoords="offset points",
-                  va="top", color=TINTA, fontsize=9)
-    eixo.set_xlim(0, ate_mil + largura)
-    eixo.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f} mil"))
-    eixo.set_xlabel("R$ no mês (faixas de R$ 5 mil)")
-    eixo.set_ylabel("Deputado-meses")
+    faixas = np.arange(de, ate + 1e-9, 0.025)
+    (nome_barras, barras), (nome_contorno, contorno) = series.items()
+    eixo.hist(barras, bins=faixas, color=DESTAQUE, edgecolor=SUPERFICIE, linewidth=1.5, label=nome_barras)
+    eixo.hist(contorno, bins=faixas, histtype="step", color=SEGUNDA_SERIE, linewidth=2, label=nome_contorno)
+    eixo.axvline(1, color=TINTA_SECUNDARIA, linewidth=1)
+    eixo.annotate("teto anual", (1, 1), xycoords=("data", "axes fraction"), xytext=(-6, -2),
+                  textcoords="offset points", ha="right", va="top", color=TINTA, fontsize=9)
+    fora = [
+        f"{nome.split(' (')[0]}: {int((valores < de).sum())} abaixo de {formatar_percentual(de, 0)}"
+        + (f", {int((valores > ate).sum())} acima de {formatar_percentual(ate, 0)}" if (valores > ate).any() else "")
+        for nome, valores in series.items()
+        if ((valores < de) | (valores > ate)).any()
+    ]
+    if fora:
+        eixo.text(0.01, 0.97, "Fora da escala:\n" + "\n".join(fora), transform=eixo.transAxes,
+                  ha="left", va="top", color=TINTA_SUAVE, fontsize=8.5)
+    eixo.set_xlim(de, ate)
+    eixo.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    eixo.set_xlabel("Total de 2025 em relação a 12 vezes o teto mensal da UF (faixas de 2,5 pontos)")
+    eixo.set_ylabel("Deputados")
     eixo.grid(axis="y")
     eixo.set_axisbelow(True)
     eixo.tick_params(length=0)
+    eixo.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 0.8), labelcolor=TINTA_SECUNDARIA)
     return figura
 
 

@@ -16,13 +16,16 @@ from ceap.analise import (
     formatar_reais,
     fornecedores_com_mais_de_um_nome,
     juntar_em_frase,
+    ler_tetos,
     maiores_fornecedores,
     nome_curto,
     nome_em_frase,
     por_categoria,
     por_deputado_mes,
     por_mes,
+    uso_do_teto,
 )
+from ceap.erros import ErroDados
 
 
 def despesas(*linhas):
@@ -86,6 +89,44 @@ def test_valor_por_deputado_mes_conta_so_meses_com_despesa():
     assert serie.sum() == EXEMPLO["valor_liquido_centavos"].sum()
 
 
+def escrever_tetos(pasta, linhas):
+    caminho = pasta / "tetos.csv"
+    texto = "uf,teto_mensal_centavos,fonte\n" + "".join(f"{uf},{teto},Ato\n" for uf, teto in linhas)
+    caminho.write_text(texto, encoding="utf-8")
+    return caminho
+
+
+def test_le_os_27_tetos_e_recusa_arquivo_incompleto_ou_repetido(tmp_path):
+    validos = [(f"U{i:02d}", 100_00 + i) for i in range(27)]
+    tetos = ler_tetos(escrever_tetos(tmp_path, validos))
+    assert list(tetos.columns) == ["uf", "teto_mensal_centavos"]
+    assert tetos["teto_mensal_centavos"].iloc[1] == 10001
+    for invalido in (validos[:26], validos[:26] + [validos[0]], validos[:26] + [("U99", 0)]):
+        with pytest.raises(ErroDados, match="27 UFs"):
+            ler_tetos(escrever_tetos(tmp_path, invalido))
+
+
+def test_uso_do_teto_compara_o_ano_com_12_tetos_e_so_conta_quem_teve_12_meses():
+    tetos = pd.DataFrame({"uf": ["SP", "DF"], "teto_mensal_centavos": [1000, 500]})
+    linhas = [("OUTRA", mes, "f", 1, 900) for mes in range(1, 13)]  # 10.800 de 12.000
+    linhas += [("PASSAGEM AÉREA - SIGEPA", 1, "cia", 1, 2400)]  # leva o total a 110%
+    linhas += [("OUTRA", 1, "f", 2, 99_999)]  # só 1 mês: fica de fora
+    dados = despesas(*linhas).assign(uf=lambda d: d["id_deputado"].map({1: "SP", 2: "DF"}))
+    resultado = uso_do_teto(dados, tetos)
+    linha = resultado.por_deputado.set_index("id_deputado").loc[1]
+    assert (linha["centavos"], linha["centavos_sem_aereas"], linha["teto_anual_centavos"]) == (13200, 10800, 12000)
+    assert linha["fracao"] == pytest.approx(1.1)
+    assert linha["fracao_sem_aereas"] == pytest.approx(0.9)
+    assert (resultado.deputados_com_despesa, resultado.fora_por_meses) == (2, 1)
+    assert (resultado.acima_do_teto(), resultado.acima_do_teto("fracao_sem_aereas")) == (1, 0)
+
+
+def test_uso_do_teto_recusa_uf_sem_teto():
+    dados = despesas(*[("OUTRA", mes, "f", 1, 1) for mes in range(1, 13)]).assign(uf="XX")
+    with pytest.raises(ErroDados, match="sem teto"):
+        uso_do_teto(dados, pd.DataFrame({"uf": ["SP"], "teto_mensal_centavos": [1]}))
+
+
 @pytest.mark.parametrize(
     "centavos, compacto, esperado",
     [
@@ -124,14 +165,16 @@ def test_nome_curto_mantem_siglas_e_corrige_a_virgula():
     )
 
 
-def test_as_quatro_figuras_sao_desenhadas_sem_erro():
+def test_as_figuras_sao_desenhadas_sem_erro():
     figuras.aplicar_estilo()
     textos = ("título", "subtítulo", "rodapé")
     desenhadas = [
         figuras.figura_categorias(por_categoria(EXEMPLO), *textos, destaque=["A"]),
         figuras.figura_mensal(por_mes(EXEMPLO), *textos),
         figuras.figura_concentracao({"todos": concentracao(EXEMPLO)}, *textos),
-        figuras.figura_distribuicao(por_deputado_mes(EXEMPLO), *textos),
+        figuras.figura_uso_do_teto(
+            {"a": pd.Series([0.3, 0.9, 1.05]), "b": pd.Series([0.5, 0.8, 1.2])}, *textos
+        ),
     ]
     assert all(len(f.axes) == 1 for f in desenhadas)
     for figura in desenhadas:

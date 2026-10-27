@@ -25,7 +25,7 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | ID | Requisito | Tipo | Onde é atendido | Evidência | Situação |
 |---|---|---|---|---|---|
 | 2a | Gráficos com biblioteca à escolha | O | `src/ceap/figuras.py` (matplotlib) | Figuras no notebook e em `reports/figures` | ✅ |
-| 2b | Pelo menos 3 visualizações distintas | O | 4 figuras: barras, linha, curva de concentração, histograma | `reports/figures/*.png` | ✅ |
+| 2b | Pelo menos 3 visualizações distintas | O | 4 figuras: barras, linha, curva de concentração e histograma do uso do teto | `reports/figures/*.png` | ✅ |
 | 2c | Gerar insights | O | Seção 0 do notebook | 5 achados com número, comparação e limite | ✅ |
 | 2d | Documentar as descobertas | O | Notebook e README | Os números do README são os do notebook | ✅ |
 
@@ -50,11 +50,11 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | D15 | Storytelling | D | Notebook: resumo → contexto → confiabilidade → capítulos → limites | `notebooks/analise.ipynb` | 🔎 ver evidência |
 | D16 | Contextualizar as escolhas analíticas | D | Caixas de decisão no notebook | Seções 1 e 2 | ✅ |
 | D17 | Narrativa coerente | D | Cada capítulo responde a uma subpergunta | Seções 3 a 7 | 🔎 ver evidência |
-| D18 | Insights relevantes e criativos | D | Curva com e sem passagens; API comparada com o arquivo anual | Achados 3 e 5 | 🔎 ver evidência |
+| D18 | Insights relevantes e criativos | D | Uso do teto anual por UF, com e sem passagens aéreas; curva com e sem passagens; API comparada com o arquivo anual | Achados 3, 4 e 5 | 🔎 ver evidência |
 | D19 | Visualizações informativas e bonitas | D | Padrão visual único, cores validadas para daltonismo | `reports/figures` | 🔎 ver evidência |
-| D20 | Comunicar os problemas | D | `docs/problemas.md` | 12 problemas com evidência | ✅ |
+| D20 | Comunicar os problemas | D | `docs/problemas.md` | 13 problemas com evidência | ✅ |
 | D21 | Documentar as soluções | D | `docs/problemas.md` | Coluna "solução" | ✅ |
-| D22 | Sugerir saídas para o que não foi resolvido | D | `docs/problemas.md` e seção 7 do notebook | Pedido via Lei de Acesso à Informação, comparação com o teto por estado | ✅ |
+| D22 | Sugerir saídas para o que não foi resolvido | D | `docs/problemas.md` e seção 7 do notebook | Pedidos via Lei de Acesso à Informação: definição dos campos, divergências entre as fontes, cargos com adicional e trechos fora da cota | ✅ |
 
 ## Entrega
 

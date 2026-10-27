@@ -1,0 +1,106 @@
+# Para onde vai a cota parlamentar?
+
+Análise das despesas da **Cota para o Exercício da Atividade Parlamentar (CEAP)** da Câmara dos Deputados em 2025, com dados coletados da [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html).
+
+**Pergunta:** como a cota foi usada em 2025 (em quê, quando e com quem) e quanto desse retrato dá para confirmar?
+
+**Resposta completa:** [`notebooks/analise.ipynb`](notebooks/analise.ipynb), já executado, com as saídas.
+
+## Principais resultados
+
+Snapshot de 26/10/2026: 226.673 lançamentos de 555 deputados, somando R$ 261,6 milhões. O notebook recalcula todos os números a partir do snapshot.
+
+1. **Divulgação da atividade parlamentar é a maior categoria:** 38,9% do valor, 2,1 vezes a segunda (passagens aéreas).
+2. **Janeiro, mês de recesso, teve o menor valor:** 20,2% abaixo da média dos outros meses. É uma coincidência no tempo, não uma causa demonstrada.
+3. **Poucos fornecedores concentram o dinheiro:** 6,6% deles recebem 80% do valor. Sem as passagens aéreas a concentração quase não muda (8,0%).
+4. **O gasto mensal por deputado é parecido:** metade dos deputado-meses fica entre R$ 34,2 mil e R$ 49,9 mil.
+5. **Nenhuma fonte está completa sozinha:** 18 de 21 categorias batem com o arquivo anual oficial, mas o arquivo não traz R$ 21,4 milhões em passagens de agosto a dezembro, e a API tem menos telefonia que o arquivo.
+
+| | |
+|---|---|
+| ![Valor por categoria](reports/figures/1-categorias.png) | ![Valor por mês](reports/figures/2-mensal.png) |
+| ![Concentração em fornecedores](reports/figures/3-concentracao.png) | ![Valor por deputado-mês](reports/figures/4-distribuicao.png) |
+
+## Como rodar
+
+Requer Python 3.11 ou mais novo (testado com 3.13.5). Nenhum comando pede entrada do usuário.
+
+```bash
+python -m venv .venv
+```
+
+Ative o ambiente (`.venv\Scripts\activate` no Windows, `source .venv/bin/activate` no Linux e no macOS) e então:
+
+```bash
+pip install -r requirements.txt
+pytest
+jupyter nbconvert --to notebook --execute --inplace notebooks/analise.ipynb
+```
+
+O notebook lê o snapshot versionado em `data/raw`, sem acessar a internet. Para coletar os dados de novo (cerca de 7 minutos, e os números podem mudar porque a Câmara atualiza a base todo dia):
+
+```bash
+python -m ceap coletar
+```
+
+## Como funciona
+
+```
+API da Câmara ─► coleta ─► snapshot (data/raw) ─► preparação ─► análise e figuras ─► notebook
+                    │                                  ▲
+arquivo anual ──────┘ (conferência da lista)           └── conferência com o arquivo anual
+```
+
+| Módulo (`src/ceap`) | Papel |
+|---|---|
+| `cliente.py` | GETs com timeout e novas tentativas só para falhas transitórias; valores lidos como `Decimal` |
+| `coleta.py` | Despesas de cada deputado em exercício em 2025, conferidas com o total anunciado; snapshot com manifesto e hashes |
+| `preparacao.py` | Centavos inteiros, tipos, pseudonimização de CPF, UF e validação das categorias |
+| `conferencia.py` | API comparada com o arquivo anual, por categoria e por mês |
+| `analise.py`, `figuras.py` | Agregações e as 4 figuras |
+
+## Decisões que mudam o resultado
+
+- **Valor líquido, com os negativos:** os 13.319 lançamentos negativos somam −R$ 16,3 milhões; sem eles, as passagens aéreas do SIGEPA ficariam 33,4% maiores.
+- **Dinheiro em centavos inteiros, lidos como `Decimal`:** com float, 18 de 543 valores de uma amostra perdiam 1 centavo.
+- **Nenhum lançamento removido:** 232 linhas idênticas da API são bilhetes distintos, como mostra o arquivo anual.
+- **Fornecedor agrupado pelo CNPJ, nunca pelo nome:** o maior fornecedor aparece com dois nomes.
+
+Todas as decisões, com a evidência de cada uma: [`docs/metodologia.md`](docs/metodologia.md).
+
+## Problemas encontrados
+
+A API devolve lista vazia sem erro quando falta `idLegislatura`, corta páginas acima de 100 itens sem avisar e diverge do arquivo anual em 3 categorias. São 12 problemas no total, cada um com evidência, impacto e solução: [`docs/problemas.md`](docs/problemas.md).
+
+## Limitações
+
+- A Câmara não publica a definição oficial dos campos de valor; a interpretação usada é uma hipótese documentada.
+- A análise descreve o uso da cota; não indica irregularidade nem explica causas.
+- Não há análise por partido: o partido muda durante o mandato e a API não informa a data da troca.
+
+## Estrutura
+
+```
+src/ceap/        pacote do pipeline
+tests/           95 testes (pytest), sem depender da API real
+notebooks/       análise executada
+data/raw/        snapshot da coleta, com manifesto e log
+data/externo/    arquivo anual oficial, usado na conferência
+reports/figures/ as 4 figuras em PNG
+docs/            metodologia, problemas, processo e uso de IA, matriz de requisitos
+scripts/         prova de viabilidade da coleta
+.claude/         hook e skill usados com o Claude Code
+```
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [`docs/metodologia.md`](docs/metodologia.md) | Decisões com evidência e dicionário de dados |
+| [`docs/problemas.md`](docs/problemas.md) | Problemas da fonte e do processamento, com soluções e sugestões |
+| [`docs/processo-e-ia.md`](docs/processo-e-ia.md) | Como o trabalho foi feito, quem decidiu o quê e como cada etapa foi verificada |
+| [`docs/requisitos.md`](docs/requisitos.md) | Cada requisito do desafio ligado à evidência no repositório |
+
+## Uso de IA
+
+O projeto foi desenvolvido com o **Claude Code**. As decisões foram tomadas uma a uma, com aprovação do candidato, e cada resultado foi conferido com dados ou testes. O registro completo está em [`docs/processo-e-ia.md`](docs/processo-e-ia.md).

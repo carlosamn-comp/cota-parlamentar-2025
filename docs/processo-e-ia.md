@@ -102,4 +102,12 @@ Cada hipótese foi conferida nos dados **antes** de virar texto. Duas mudaram a 
 | O maior fornecedor tem 6% | Agrupamento por CNPJ, e não por nome | Tem 12,0%: o mesmo CNPJ aparecia com dois nomes (`problemas.md`, item 12) |
 | O teto da cota varia por estado | Ato da Mesa nº 43/2009 | Confirmado (anexo com valor por estado; saldo acumula no ano, art. 13) |
 
-O texto dos achados e os títulos das figuras são gerados por código a partir do snapshot. O notebook executa sem erros em cerca de 60 s, e a suíte tem 95 testes passando, nenhum pulado.
+O texto dos achados e os títulos das figuras são gerados por código a partir do snapshot.
+
+## Documentação e ferramentas (B7), 26/10/2026
+
+- **README e matriz de requisitos:** os 46 itens do desafio estão ligados à evidência em `docs/requisitos.md`. 40 já estão atendidos; os outros 6 dependem da entrega.
+- **Ferramentas do Claude Code no repositório (`.claude/`), pedidas pelo candidato:**
+  - Um hook que bloqueia edição manual de `data/raw` e `data/externo`, cujos hashes estão no manifesto. Foi testado ao vivo: a tentativa de criar um arquivo em `data/raw` foi bloqueada.
+  - A skill `/ensaio-entrega`, que clona o último commit, instala o `requirements.txt` num ambiente novo, roda os testes e executa o notebook do zero.
+- **Como o notebook foi escrito:** durante o desenvolvimento, as células foram montadas por um script auxiliar, que ficou fora do repositório. O notebook entregue é o arquivo comum do Jupyter, editável à mão. O notebook executa sem erros em cerca de 60 s, e a suíte tem 95 testes passando, nenhum pulado.

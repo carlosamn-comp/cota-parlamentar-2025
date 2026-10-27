@@ -2,7 +2,7 @@
 
 ## Decisões
 
-Cada decisão, com o motivo e a evidência que a sustenta. A origem de cada uma (candidato ou IA) está em `processo-e-ia.md`.
+Cada decisão, com o motivo e a evidência que a sustenta. Como cheguei às principais está em `processo-e-ia.md`.
 
 | Tema | Decisão | Motivo e evidência |
 |---|---|---|

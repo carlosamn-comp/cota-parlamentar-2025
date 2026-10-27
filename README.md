@@ -75,7 +75,7 @@ arquivo anual ──────┘ (conferência da lista)           └── 
 
 - **Valor líquido, com os negativos:** os 13.319 lançamentos negativos somam −R$ 16,3 milhões; sem eles, as passagens aéreas do SIGEPA ficariam 33,4% maiores.
 - **Dinheiro em centavos inteiros, lidos como `Decimal`:** com float e `int(x * 100)`, 17.719 dos 680.018 valores do snapshot sairiam com 1 centavo de erro.
-- **Nenhum lançamento removido:** 232 linhas idênticas da API são bilhetes distintos, como mostra o arquivo anual.
+- **Nenhum lançamento removido:** das 232 linhas idênticas da API, as 140 de janeiro a julho aparecem no arquivo anual como bilhetes distintos; as outras 92 não podem ser conferidas, porque o arquivo não traz esses meses, e ficam pela mesma regra.
 - **Fornecedor agrupado pelo CNPJ, nunca pelo nome:** o maior fornecedor aparece com dois nomes.
 
 Todas as decisões, com a evidência de cada uma: [`docs/metodologia.md`](docs/metodologia.md).
@@ -88,13 +88,14 @@ A API devolve lista vazia sem erro quando falta `idLegislatura`, corta páginas 
 
 - A Câmara não publica a definição oficial dos campos de valor; a interpretação usada é uma hipótese documentada.
 - A análise descreve o uso da cota; não indica irregularidade nem explica causas.
-- Não há análise por partido: o partido muda durante o mandato, a API não informa a data da troca e o arquivo anual traz só o partido atual.
+- A conferência entre a API e o arquivo anual compara agregados (número de linhas e soma), não cada lançamento.
+- Não há análise por partido: o partido muda durante o mandato, a API não informa a data da troca e o arquivo anual não registra as trocas.
 
 ## Estrutura
 
 ```
 src/ceap/        pacote do pipeline
-tests/           95 testes (pytest), sem depender da API real
+tests/           testes (pytest), sem depender da API real
 notebooks/       análise executada
 data/raw/        snapshot da coleta, com manifesto e log
 data/externo/    arquivo anual oficial, usado na conferência

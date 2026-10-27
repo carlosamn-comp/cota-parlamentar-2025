@@ -25,7 +25,7 @@ Usei o **Claude Code** (Anthropic) como assistente: ele pesquisou a documentaç�
 | Pergunta: uso da cota + confiabilidade do retrato | Escolhi, entre as opções levantadas, a que junta o uso da cota com a confiança nos números | Comportamentos da API que tornam a confiabilidade uma pergunta legítima (ver `problemas.md`) |
 | Centavos via `Decimal` | **Questionei como arredondar os centavos** e pedi a comparação de 3 estratégias antes de decidir | Arredondar para cima errou 23 de 543 valores, truncar errou 18 e `round` errou 0; `Decimal` elimina o float |
 | Coletar só os deputados em exercício em 2025 | **Questionei se o filtro perderia dados** e só aprovei depois da prova, com a checagem permanente no código | Os 70 deputados excluídos têm 0 despesas em 2025 na API, e os 562 do arquivo anual estão todos na lista |
-| Manter as linhas idênticas | Eu tinha aprovado remover as linhas idênticas. A conferência com o arquivo anual contradisse a regra; **analisei a evidência e decidi mantê-las** | No arquivo anual, as linhas equivalentes têm passageiro ou trecho diferentes: são bilhetes distintos (ver `problemas.md`, item 10) |
+| Manter as linhas idênticas | Eu tinha aprovado remover as linhas idênticas. A conferência com o arquivo anual contradisse a regra; **analisei a evidência e decidi mantê-las** | No arquivo anual, as linhas equivalentes às 140 de janeiro a julho têm passageiro ou trecho diferentes: são bilhetes distintos. As 92 de agosto a dezembro não podem ser conferidas e ficam pela mesma regra (ver `problemas.md`, item 10) |
 | Comparar cada deputado com o teto do seu estado | **Submeti a entrega a uma revisão crítica** antes do envio; ela mostrou que o achado 4 comparava valores de 27 tetos diferentes, e defini a correção | Tetos do Ato da Mesa nº 270/2023 conferidos com o PDF original; conta feita com e sem passagens aéreas, porque o Ato deixa parte delas fora da cota |
 
 **O que descartei:** notas numéricas de adequação das APIs (os pesos seriam arbitrários) e análise por partido (o partido muda durante o mandato).
@@ -78,7 +78,7 @@ Código: `ceap.preparacao` e `ceap.conferencia`. Os números abaixo vêm do snap
 | Valores com mais de 2 casas decimais | 0 |
 | Categorias fora da tabela oficial | 0 de 20 |
 | Fornecedores pessoa física pseudonimizados | 214, em 1.848 lançamentos; nenhum CPF no dataset |
-| Conferência com o arquivo anual | 18 de 21 categorias batem exatamente; divergem passagens SIGEPA, telefonia e complementação do auxílio-moradia |
+| Conferência com o arquivo anual | 18 de 21 categorias batem em número de linhas e soma; divergem passagens SIGEPA, telefonia e complementação do auxílio-moradia |
 | Suíte de testes | 80 testes passando, nenhum pulado |
 
 ## Figuras e notebook (B4), 26/10/2026
@@ -131,11 +131,11 @@ Antes do envio, submeti a entrega a uma revisão crítica e organizei as correç
 |---|---|---|
 | A1 | Contagens e tempos alinhados entre os documentos; base completa no lugar da amostra; o que foi feito do B6 e do B8; versão do Python que foi testada | Contagens recalculadas por código; tempo do notebook medido |
 | A2 | Camada bruta (cópia fiel, com os dados pessoais que a Câmara publica) separada da camada de análise (minimizada) | 214 CPFs de fornecedores, 208.144 linhas com CPF de deputado e 37.770 com nome de passageiro, contados por código |
-| A3 | Evidência de que o arquivo anual traz o partido atual, não o da data da despesa | `conferencia.partido_nas_fontes`: 19 deputados trocam de partido na lista da API; nenhum varia no arquivo |
+| A3 | Evidência de que o arquivo anual não registra as trocas de partido | `conferencia.partido_nas_fontes`: 19 deputados trocam de partido na lista da API; nenhum varia no arquivo |
 | A4 | Aviso de que a coleta sobrescreve o snapshot, e como coletar em outra pasta | — |
 | A5 | Critérios subjetivos da matriz marcados como "ver evidência" | 38 itens verificáveis, 5 subjetivos, 3 pendentes |
 | A6 | O ensaio confere se o último commit já foi enviado ao GitHub | Com commits ainda não enviados, a verificação falha, como deve |
-| B1 | Achado 4 refeito: o total do ano de cada deputado contra 12 vezes o teto mensal da UF | 27 tetos conferidos com o PDF original (27 de 27 iguais); mediana de 98,6% do teto, 80,5% sem passagens aéreas |
+| B1 | Achado 4 refeito: o total do ano de cada deputado contra 12 vezes o teto-base mensal da UF | 27 tetos conferidos com o PDF original (27 de 27 iguais); mediana de 98,6% do teto-base, 80,5% sem passagens aéreas |
 | B2 | Concentração também pela raiz do CNPJ; nova seção sobre a divulgação; figura 3 recortada até 25% dos fornecedores | 7,0% dos fornecedores somam 80% pela raiz, contra 6,6% pelo CNPJ; 87,6% dos fornecedores de divulgação atendem um só deputado |
 | C1 | Cálculos dos capítulos movidos do notebook para funções testadas | Texto gerado comparado antes e depois: igual |
 | C2 | `ruff` e `mypy --strict` como extras de desenvolvimento | Nenhum apontamento |

@@ -55,6 +55,7 @@ class ClienteCamara:
         return self._get(self._resolver(caminho_ou_url), None, "*/*").content
 
     def _resolver(self, caminho_ou_url: str) -> str:
+        """URL completa a partir de um caminho da API ou de uma URL já pronta."""
         if not caminho_ou_url.startswith(("http://", "https://")):
             return f"{self.base_url}{caminho_ou_url}"
         # Os links "next" vêm da própria resposta: só são seguidos se ficarem no mesmo host.
@@ -63,6 +64,11 @@ class ClienteCamara:
         return caminho_ou_url
 
     def _get(self, url: str, params: Params | None, aceita: str) -> requests.Response:
+        """GET com novas tentativas só para falhas transitórias; devolve a resposta 200.
+
+        Rede, timeout, 429 e 5xx podem passar sozinhos e ganham nova tentativa. Um 4xx não:
+        repetir a mesma requisição daria o mesmo erro, então ele interrompe na hora.
+        """
         causa = ""
         for tentativa in range(1, self.max_tentativas + 1):
             # Espera exponencial (1, 2, 4 s com o padrão), a não ser que o servidor diga quanto.
@@ -98,6 +104,7 @@ class ClienteCamara:
 
 
 def _segundos_retry_after(resposta: requests.Response) -> float | None:
+    """Espera pedida pelo servidor no Retry-After, limitada a ESPERA_MAXIMA_S; None se não houver."""
     valor = resposta.headers.get("Retry-After")
     if valor is None:
         return None
@@ -108,6 +115,7 @@ def _segundos_retry_after(resposta: requests.Response) -> float | None:
 
 
 def _ler_pagina(resposta: requests.Response) -> Pagina:
+    """Valida o formato da resposta (JSON com `dados` e `links`) e monta a `Pagina`."""
     try:
         corpo = resposta.content.decode("utf-8")
         # Números com casas decimais chegam como Decimal: o float nunca existe,

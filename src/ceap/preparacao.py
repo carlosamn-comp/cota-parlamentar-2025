@@ -29,12 +29,22 @@ CAMPOS_OBRIGATORIOS = frozenset(
      "parcela"}
 )
 CAMPOS_DE_VALOR = ("valorDocumento", "valorGlosa", "valorLiquido")
-FORNECEDOR_PF = "Pessoa física"
+FORNECEDOR_PF = "Pessoa física"  # nome exibido no lugar do nome de uma pessoa física
 NAO_INFORMADO = "NÃO INFORMADO"
+# A métrica principal: o valor reembolsado, em centavos. Todas as etapas seguintes usam
+# este nome para a coluna, e nenhuma o escreve à mão.
+VALOR = "valor_liquido_centavos"
 
 
 @dataclass(frozen=True)
 class Snapshot:
+    """O snapshot lido do disco, já conferido com o manifesto.
+
+    As listas guardam os registros como a API os devolveu, com os valores monetários
+    lidos como Decimal; cada despesa ganha o campo `id_deputado`, que a API não repete
+    dentro do registro.
+    """
+
     manifesto: dict[str, Any]
     despesas: list[dict[str, Any]]
     deputados: list[dict[str, Any]]
@@ -70,7 +80,7 @@ class RelatorioPreparacao:
                  self.soma_linhas_identicas_centavos),
                 ("Dataset de análise", self.registros_finais, self.soma_final_centavos),
             ],
-            columns=["etapa", "registros", "valor_liquido_centavos"],
+            columns=["etapa", "registros", VALOR],
         )
 
 
@@ -80,7 +90,11 @@ def para_centavos(valor: Any, campo: str) -> int | None:
 
 
 def centavos_exatos(valor: Any, campo: str) -> int:
-    """Converte um valor monetário lido como Decimal para centavos inteiros, sem arredondar."""
+    """Converte um valor monetário lido como Decimal para centavos inteiros, sem arredondar.
+
+    Levanta ErroDados se o valor não for número (um float já teria perdido precisão), não
+    for finito ou tiver mais de 2 casas decimais.
+    """
     if isinstance(valor, bool) or not isinstance(valor, (Decimal, int)):
         raise ErroDados(f"{campo}: valor não numérico {valor!r}")
     decimal = Decimal(valor)
@@ -96,7 +110,11 @@ def centavos_exatos(valor: Any, campo: str) -> int:
 
 
 def ler_snapshot(pasta_raw: Path, ano: int = 2025) -> Snapshot:
-    """Lê o snapshot e confere cada arquivo com o hash e as contagens do manifesto."""
+    """Lê o snapshot e confere cada arquivo com o hash e as contagens do manifesto.
+
+    Levanta ErroDados se faltar um arquivo, se algum hash não conferir ou se o número de
+    despesas lidas for diferente do anunciado: um snapshot alterado nunca chega à análise.
+    """
     caminho_manifesto = pasta_raw / f"manifesto_{ano}.json"
     if not caminho_manifesto.exists():
         raise ErroDados(f"snapshot ausente: {caminho_manifesto} não existe; rode python -m ceap coletar")
@@ -128,19 +146,28 @@ def preparar(pasta_raw: Path, ano: int = 2025) -> tuple[pd.DataFrame, RelatorioP
 
 
 def preparar_snapshot(snapshot: Snapshot, ano: int = 2025) -> tuple[pd.DataFrame, RelatorioPreparacao]:
-    """Como `preparar`, para quem já leu o snapshot (o notebook usa também o manifesto e a lista)."""
+    """Como `preparar`, para quem já leu o snapshot (o notebook usa também o manifesto e a lista).
+
+    Levanta ErroDados se a soma ou a contagem de lançamentos não fechar entre o snapshot e o
+    dataset de análise: nenhuma etapa pode perder ou inventar dinheiro.
+    """
     bruto = converter(snapshot.despesas, ano)
+    final = enriquecer(minimizar(bruto), snapshot.deputados)
+    if int(bruto["valorLiquido"].sum()) != int(final[VALOR].sum()) or len(bruto) != len(final):
+        raise ErroDados("a soma ou a contagem não fecha entre o snapshot e o dataset de análise")
+    return final, _relatorio(snapshot, bruto, final)
+
+
+def _relatorio(snapshot: Snapshot, bruto: pd.DataFrame, final: pd.DataFrame) -> RelatorioPreparacao:
+    """Mede o que a preparação encontrou, sem mudar o dataset.
+
+    `bruto` é a tabela convertida, ainda com os nomes de campo da API; `final` é o dataset
+    de análise. As contagens alimentam o capítulo 2 do notebook e docs/problemas.md.
+    """
     # Linhas idênticas em todos os campos da API NÃO são removidas: no arquivo anual, as
     # mesmas linhas de 2025 diferem no passageiro ou no trecho, campos que a API não traz.
-    # São bilhetes distintos (ver docs/problemas.md). Ficam só contadas no relatório.
+    # São bilhetes distintos (docs/problemas.md, item 10). Ficam só contadas aqui.
     identica = bruto.duplicated(keep="first")
-    final = enriquecer(minimizar(bruto), snapshot.deputados)
-
-    soma_bruta = int(bruto["valorLiquido"].sum())
-    soma_final = int(final["valor_liquido_centavos"].sum())
-    if soma_bruta != soma_final or len(bruto) != len(final):
-        raise ErroDados("a soma ou a contagem não fecha entre o snapshot e o dataset de análise")
-
     com_glosa = bruto["valorGlosa"].notna()
     diferenca = bruto.loc[com_glosa, "valorLiquido"] != (
         bruto.loc[com_glosa, "valorDocumento"] - bruto.loc[com_glosa, "valorGlosa"]
@@ -148,9 +175,9 @@ def preparar_snapshot(snapshot: Snapshot, ano: int = 2025) -> tuple[pd.DataFrame
     nomes_oficiais = {tipo["nome"] for tipo in snapshot.tipos}
     pessoa_fisica = final["fornecedor_tipo"] == "PF"
     valores_monetarios, erros_com_float = _erros_com_float(snapshot.despesas)
-    relatorio = RelatorioPreparacao(
+    return RelatorioPreparacao(
         registros_brutos=len(bruto),
-        soma_bruta_centavos=soma_bruta,
+        soma_bruta_centavos=int(bruto["valorLiquido"].sum()),
         valores_monetarios=valores_monetarios,
         valores_que_o_float_erraria=erros_com_float,
         linhas_identicas_mantidas=int(identica.sum()),
@@ -160,18 +187,21 @@ def preparar_snapshot(snapshot: Snapshot, ano: int = 2025) -> tuple[pd.DataFrame
             int(mes): int(linhas) for mes, linhas in bruto.loc[identica, "mes"].value_counts().sort_index().items()
         },
         registros_finais=len(final),
-        soma_final_centavos=soma_final,
+        soma_final_centavos=int(final[VALOR].sum()),
         glosa_ausente=int((~com_glosa).sum()),
         liquido_diferente_de_documento_menos_glosa=int(diferenca.sum()),
         lancamentos_pessoa_fisica=int(pessoa_fisica.sum()),
         fornecedores_pessoa_fisica=int(final.loc[pessoa_fisica, "fornecedor_id"].nunique()),
         categorias_fora_da_tabela=tuple(sorted(set(final["categoria"]) - nomes_oficiais)),
     )
-    return final, relatorio
 
 
 def converter(registros: list[dict[str, Any]], ano: int) -> pd.DataFrame:
-    """Valida os campos e converte tipos: dinheiro em centavos, datas, CNPJ/CPF como texto."""
+    """Valida os campos e converte tipos: dinheiro em centavos, datas, CNPJ/CPF como texto.
+
+    Mantém os nomes de campo da API. Os inteiros que podem faltar (glosa, documento,
+    parcela) usam o tipo "Int64" do pandas, que aceita vazio sem virar float.
+    """
     linhas = []
     for registro in registros:
         faltando = CAMPOS_OBRIGATORIOS - registro.keys()
@@ -234,7 +264,7 @@ def minimizar(tabela: pd.DataFrame) -> pd.DataFrame:
             "fornecedor_nome": nome.mask(pessoa_fisica, FORNECEDOR_PF),
             "valor_documento_centavos": tabela["valorDocumento"],
             "valor_glosa_centavos": tabela["valorGlosa"],
-            "valor_liquido_centavos": tabela["valorLiquido"],
+            VALOR: tabela["valorLiquido"],
         }
     )
 
@@ -263,11 +293,15 @@ def _erros_com_float(registros: list[dict[str, Any]]) -> tuple[int, int]:
 
 
 def _linhas(caminho: Path) -> Iterator[dict[str, Any]]:
+    """Cada linha de um arquivo .jsonl.gz do snapshot, uma página da API por linha."""
     with gzip.open(caminho, "rt", encoding="utf-8") as arquivo:
         for linha in arquivo:
             yield json.loads(linha)
 
 
 def _dados(linha: dict[str, Any]) -> list[dict[str, Any]]:
+    """Os registros guardados numa linha do snapshot, com os valores lidos como Decimal."""
+    # O corpo é o texto exato devolvido pela API; parse_float=Decimal impede que um valor
+    # monetário passe por float, mesmo que por um instante.
     dados: list[dict[str, Any]] = json.loads(linha["corpo"], parse_float=Decimal)["dados"]
     return dados

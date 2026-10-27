@@ -18,6 +18,7 @@ log = logging.getLogger("ceap")
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Roda o comando pedido e devolve o código de saída: 0 em sucesso, 1 em falha da coleta."""
     parser = argparse.ArgumentParser(prog="python -m ceap", description=__doc__)
     comandos = parser.add_subparsers(dest="comando", required=True)
     coleta = comandos.add_parser(

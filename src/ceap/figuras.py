@@ -18,7 +18,8 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter, PercentFormatter
 
-from ceap.analise import Concentracao, formatar_inteiro, formatar_percentual, formatar_reais
+from ceap.analise import Concentracao
+from ceap.formatacao import formatar_inteiro, formatar_percentual, formatar_reais
 
 SUPERFICIE = "#fcfcfb"
 TINTA = "#0b0b0b"
@@ -105,9 +106,7 @@ def figura_mensal(tabela: pd.DataFrame, titulo: str, subtitulo: str, rodape: str
     eixo.set_ylim(0, milhoes.max() * 1.22)
     eixo.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f} mi"))
     eixo.set_ylabel("R$ por mês")
-    eixo.grid(axis="y")
-    eixo.set_axisbelow(True)
-    eixo.tick_params(length=0)
+    _grade_horizontal(eixo)
     return figura
 
 
@@ -158,9 +157,7 @@ def figura_concentracao(
     eixo.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     eixo.set_xlabel("Fornecedores, do maior para o menor (acumulado)")
     eixo.set_ylabel("Valor líquido acumulado")
-    eixo.grid(axis="y")
-    eixo.set_axisbelow(True)
-    eixo.tick_params(length=0)
+    _grade_horizontal(eixo)
     eixo.legend(frameon=False, loc="lower right", labelcolor=TINTA_SECUNDARIA)
     return figura
 
@@ -176,7 +173,10 @@ def figura_uso_do_teto(
     a `ate`; quantos deputados ficaram fora dela é informado no gráfico, para nenhum sumir
     sem aviso.
     """
+    if len(series) != 2:
+        raise ValueError("a figura compara exatamente duas séries: uma em barras e outra em contorno")
     figura, eixo = _nova_figura(titulo, subtitulo, rodape)
+    # Faixas de 2,5 pontos percentuais; o 1e-9 garante que `ate` entre como última borda.
     faixas = np.arange(de, ate + 1e-9, 0.025).tolist()
     (nome_barras, barras), (nome_contorno, contorno) = series.items()
     eixo.hist(barras, bins=faixas, color=DESTAQUE, edgecolor=SUPERFICIE, linewidth=1.5, label=nome_barras)
@@ -199,9 +199,7 @@ def figura_uso_do_teto(
     eixo.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     eixo.set_xlabel("Total de 2025 em relação a 12 vezes o teto-base mensal da UF (faixas de 2,5 pontos)")
     eixo.set_ylabel("Deputados")
-    eixo.grid(axis="y")
-    eixo.set_axisbelow(True)
-    eixo.tick_params(length=0)
+    _grade_horizontal(eixo)
     eixo.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 0.8), labelcolor=TINTA_SECUNDARIA)
     return figura
 
@@ -215,10 +213,22 @@ def salvar(figura: Figure, pasta: Path, nome: str) -> Path:
 
 
 def _nova_figura(titulo: str, subtitulo: str, rodape: str, esquerda: float = 0.09) -> tuple[Figure, Axes]:
-    # Margens fixas: título e subtítulo alinhados à esquerda da figura, rodapé embaixo.
+    """Figura no tamanho padrão, com título, subtítulo e rodapé, e um eixo para o gráfico.
+
+    As margens são fixas, e não calculadas pelo matplotlib: assim o título fica sempre
+    alinhado à esquerda da figura, e as quatro figuras têm a mesma moldura lado a lado.
+    `esquerda` abre espaço para rótulos longos no eixo y, como os nomes de categoria.
+    """
     figura = plt.figure(figsize=TAMANHO)
     eixo = figura.add_axes((esquerda, 0.17, 0.97 - esquerda, 0.62))
     figura.text(0.02, 0.95, titulo, fontsize=13.5, fontweight="bold", color=TINTA, va="top")
     figura.text(0.02, 0.885, subtitulo, fontsize=10, color=TINTA_SECUNDARIA, va="top")
     figura.text(0.02, 0.025, rodape, fontsize=8, color=TINTA_SUAVE, va="bottom")
     return figura, eixo
+
+
+def _grade_horizontal(eixo: Axes) -> None:
+    """Grade só nas linhas horizontais, atrás dos dados, e eixos sem marcas de escala."""
+    eixo.grid(axis="y")
+    eixo.set_axisbelow(True)
+    eixo.tick_params(length=0)

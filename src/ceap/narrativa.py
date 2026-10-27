@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from ceap.analise import (
+from ceap.analise import MESES_DO_ANO, MESES_NO_ANO, PREFIXO_PASSAGEM_AEREA
+from ceap.conferencia import Confiabilidade
+from ceap.formatacao import (
     MESES_EXTENSO,
-    PREFIXO_PASSAGEM_AEREA,
     formatar_inteiro,
     formatar_percentual,
     formatar_reais,
@@ -20,7 +21,6 @@ from ceap.analise import (
     nome_curto,
     nome_em_frase,
 )
-from ceap.conferencia import Confiabilidade
 from ceap.preparacao import RelatorioPreparacao
 
 LIMITE_DA_CONFERENCIA = (
@@ -58,10 +58,10 @@ def frase_mensal(fontes: Confiabilidade, categoria: str) -> str:
         diferenca, linhas_api, linhas_arquivo = fontes.diferenca_desde(categoria, desde)
         return (
             f"Em {nome}, as fontes batem mês a mês {periodo(range(1, desde))}; "
-            f"{periodo(range(desde, 13))}, o arquivo tem {formatar_inteiro(linhas_arquivo)} linhas e a API, "
+            f"{periodo(_ate_dezembro(desde))}, o arquivo tem {formatar_inteiro(linhas_arquivo)} linhas e a API, "
             f"{formatar_inteiro(linhas_api)}: {_reais(abs(diferenca))} a {_mais_ou_menos(diferenca)} na API."
         )
-    quando = "em todos os meses" if len(meses) == 12 else f"em {len(meses)} dos 12 meses"
+    quando = "em todos os meses" if len(meses) == MESES_NO_ANO else f"em {len(meses)} dos 12 meses"
     return (
         f"Em {nome}, as fontes divergem {quando}; no ano, a API tem {_reais(abs(api - arquivo))} "
         f"a {_mais_ou_menos(api - arquivo)} que o arquivo."
@@ -128,7 +128,7 @@ def decisao_linhas_identicas(relatorio: RelatorioPreparacao, fontes: Confiabilid
         "só existem no arquivo anual."
     )
     if len(categorias) == 1 and fontes.so_numa_fonte(categorias[0]) is None:
-        meses_que_batem = set(range(1, 13)) - set(fontes.meses_divergentes(categorias[0]))
+        meses_que_batem = set(MESES_DO_ANO) - set(fontes.meses_divergentes(categorias[0]))
         por_mes = relatorio.linhas_identicas_por_mes
         conferidas = sum(n for mes, n in por_mes.items() if mes in meses_que_batem)
         if conferidas:
@@ -146,15 +146,23 @@ def decisao_linhas_identicas(relatorio: RelatorioPreparacao, fontes: Confiabilid
     return texto + " Nenhuma linha é removida."
 
 
+def _ate_dezembro(desde: int) -> range:
+    """Os meses de `desde` até dezembro, inclusive."""
+    return range(desde, MESES_NO_ANO + 1)
+
+
 def _nome(categoria: str) -> str:
+    """Nome oficial da categoria, na forma usada no meio de uma frase."""
     return nome_em_frase(nome_curto(categoria))
 
 
 def _reais(centavos: int) -> str:
+    """Valor no formato compacto (R$ 1,2 mi), o usado em todo o texto corrido."""
     return formatar_reais(int(centavos), compacto=True)
 
 
 def _mais_ou_menos(diferenca: int) -> str:
+    """"mais" ou "menos", conforme o sinal de API menos arquivo."""
     return "mais" if diferenca > 0 else "menos"
 
 
@@ -172,7 +180,7 @@ def _diferenca_em_frase(fontes: Confiabilidade, categoria: str, detalhe: bool = 
     desde = fontes.divergencia_desde(categoria)
     if detalhe and desde is not None and api:
         frase += (
-            f", toda a diferença {periodo(range(desde, 13))} "
+            f", toda a diferença {periodo(_ate_dezembro(desde))} "
             f"({formatar_percentual(abs(diferenca) / api)} do valor da categoria na API)"
         )
     return frase

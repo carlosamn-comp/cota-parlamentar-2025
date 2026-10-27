@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 import pandas as pd
 
 from ceap.erros import ErroDados
-from ceap.preparacao import centavos_exatos
+from ceap.preparacao import VALOR, centavos_exatos
 
 COLUNAS_ARQUIVO = ("ideCadastro", "sgPartido", "txtDescricao", "numAno", "numMes", "vlrLiquido")
 
@@ -68,19 +68,24 @@ def ler_arquivo_anual(conteudo_zip: bytes, ano: int) -> pd.DataFrame:
             "partido": do_deputado["sgPartido"].str.strip(),
             "categoria": do_deputado["txtDescricao"],
             "mes": do_deputado["numMes"].astype("int64"),
-            "valor_liquido_centavos": do_deputado["vlrLiquido"].map(_centavos_do_texto).astype("int64"),
+            VALOR: do_deputado["vlrLiquido"].map(_centavos_do_texto).astype("int64"),
         }
     ).reset_index(drop=True)
 
 
 def conferir(api: pd.DataFrame, arquivo: pd.DataFrame, por: list[str]) -> pd.DataFrame:
-    """Linhas e valor líquido de cada fonte, lado a lado, agrupados por `por`."""
+    """Linhas e valor líquido de cada fonte, lado a lado, agrupados por `por`.
+
+    Junta as duas fontes por fora (outer join): um grupo que só uma fonte tem aparece com
+    zero na outra, em vez de sumir. Além das contagens e somas, devolve as diferenças
+    (API menos arquivo) e a coluna `confere`, verdadeira quando linhas e soma batem.
+    """
 
     def resumo(tabela: pd.DataFrame, fonte: str) -> pd.DataFrame:
         return tabela.groupby(por).agg(
             **{
-                f"linhas_{fonte}": ("valor_liquido_centavos", "size"),
-                f"centavos_{fonte}": ("valor_liquido_centavos", "sum"),
+                f"linhas_{fonte}": (VALOR, "size"),
+                f"centavos_{fonte}": (VALOR, "sum"),
             }
         )
 
@@ -143,6 +148,7 @@ class Confiabilidade:
         ano, ou quando tudo bate, devolve None.
         """
         meses = self.meses_divergentes(categoria)
+        # Seguidos do primeiro mês divergente até dezembro, e janeiro batendo.
         if meses and meses[0] > 1 and meses == list(range(meses[0], 13)):
             return meses[0]
         return None
@@ -192,6 +198,7 @@ def partido_nas_fontes(deputados: list[dict[str, Any]], arquivo: pd.DataFrame) -
 
 
 def _centavos_do_texto(texto: str) -> int:
+    """Valor do CSV do arquivo anual ("1234.56") em centavos, com as mesmas regras da API."""
     try:
         valor = Decimal(texto.strip())
     except InvalidOperation as erro:

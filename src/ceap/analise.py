@@ -1,14 +1,16 @@
-"""As contas de cada capítulo do notebook e a formatação dos números em português.
+"""As contas de cada capítulo do notebook.
 
-O notebook só chama estas funções e escreve o texto: toda conta tem teste com dados
-sintéticos (tests/test_analise.py). Tudo em centavos inteiros; a conversão para reais
-acontece só na formatação, no fim do arquivo.
+O notebook chama estas funções e só escreve o texto em volta: cada conta tem teste com
+dados sintéticos (tests/test_analise.py). Os valores ficam sempre em centavos inteiros e as
+categorias, com o nome oficial; a passagem para texto em português é de `ceap.formatacao`.
+
+As funções de capítulo devolvem dataclasses imutáveis com os números já calculados. Assim
+o notebook não refaz conta nenhuma, e um mesmo número citado em dois lugares do texto vem
+sempre do mesmo campo.
 """
 
 from __future__ import annotations
 
-import re
-from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,20 +18,18 @@ import numpy as np
 import pandas as pd
 
 from ceap.erros import ErroDados
+from ceap.formatacao import MESES, MESES_EXTENSO, nome_curto
+from ceap.preparacao import VALOR
 
-VALOR = "valor_liquido_centavos"
 UNIDADES_DA_FEDERACAO = 27
+MESES_NO_ANO = 12
+MESES_DO_ANO = range(1, MESES_NO_ANO + 1)
 PREFIXO_PASSAGEM_AEREA = "PASSAGEM AÉREA"
 SIGEPA = "PASSAGEM AÉREA - SIGEPA"  # passagens emitidas pelo sistema da própria Câmara
 # Regra fixada antes de olhar os dados: categoria com menos de 1% do total vai para "Outras".
 LIMITE_OUTRAS = 0.01
-MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
-MESES_EXTENSO = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
-                 "setembro", "outubro", "novembro", "dezembro")
-# Trocadas só como palavra inteira, para "rpa" nunca mexer no meio de outra palavra.
-_SIGLAS = {"sigepa": "SIGEPA", "rpa": "RPA", "distrito federal": "Distrito Federal"}
-# Nomes de exibição escolhidos à mão. O dataset mantém sempre o nome oficial.
-_NOMES_EXIBICAO = {"COMBUSTÍVEIS E LUBRIFICANTES.": "Combustível"}
+# Um fornecedor "domina" o gasto de um deputado numa categoria quando recebe mais que isto.
+FRACAO_DOMINANTE = 0.5
 
 
 @dataclass(frozen=True)
@@ -53,36 +53,17 @@ class Concentracao:
         return self.fornecedores_para(fracao_valor) / self.fornecedores
 
 
-def nome_curto(categoria: str) -> str:
-    """Nome de categoria legível: sem caixa alta, sem ponto final e com a vírgula no lugar."""
-    if categoria in _NOMES_EXIBICAO:
-        return _NOMES_EXIBICAO[categoria]
-    texto = re.sub(r"\s*,\s*", ", ", categoria).strip().rstrip(".").lower()
-    for minusculo, correto in _SIGLAS.items():
-        texto = re.sub(rf"\b{minusculo}\b", correto, texto)
-    return texto[:1].upper() + texto[1:]
-
-
-def nome_em_frase(nome: str) -> str:
-    """Nome para o meio de uma frase: só a primeira letra muda, e as siglas ficam."""
-    return nome[:1].lower() + nome[1:]
-
-
-def juntar_em_frase(itens: Iterable[str]) -> str:
-    """Lista para o meio de uma frase: "a", "a e b", "a, b e c"."""
-    lista = list(itens)
-    if len(lista) <= 1:
-        return "".join(lista)
-    return ", ".join(lista[:-1]) + " e " + lista[-1]
-
-
 def eh_passagem_aerea(despesas: pd.DataFrame) -> pd.Series:
     """Marca as linhas de passagem aérea, em qualquer modalidade (SIGEPA, RPA, reembolso...)."""
     return despesas["categoria"].str.startswith(PREFIXO_PASSAGEM_AEREA)
 
 
 def por_categoria(despesas: pd.DataFrame, limite: float = LIMITE_OUTRAS) -> pd.DataFrame:
-    """Valor e participação por categoria, com as menores agrupadas em "Outras"."""
+    """Valor e participação por categoria, com as menores agrupadas em "Outras".
+
+    Devolve as colunas `categoria` (nome de exibição), `centavos` e `participacao`, da
+    maior categoria para a menor, com "Outras" sempre por último.
+    """
     soma = despesas.groupby("categoria")[VALOR].sum()
     total = int(soma.sum())
     principais = soma[soma / total >= limite].sort_values(ascending=False)
@@ -96,8 +77,8 @@ def por_categoria(despesas: pd.DataFrame, limite: float = LIMITE_OUTRAS) -> pd.D
 
 
 def por_mes(despesas: pd.DataFrame) -> pd.DataFrame:
-    """Valor por mês de referência, com os 12 meses presentes."""
-    soma = despesas.groupby("mes")[VALOR].sum().reindex(range(1, 13), fill_value=0)
+    """Valor por mês de referência, com os 12 meses presentes (um mês sem despesa vale 0)."""
+    soma = despesas.groupby("mes")[VALOR].sum().reindex(MESES_DO_ANO, fill_value=0)
     tabela = soma.rename_axis("mes").reset_index(name="centavos")
     tabela["nome"] = [MESES[mes - 1] for mes in tabela["mes"]]
     return tabela
@@ -171,9 +152,10 @@ def menor_mes(despesas: pd.DataFrame) -> MenorMes:
     mes = int(meses["mes"].to_numpy()[meses["centavos"].to_numpy().argmin()])
     por_categoria = despesas.pivot_table(
         index="categoria", columns="mes", values=VALOR, aggfunc="sum", fill_value=0
-    ).reindex(columns=range(1, 13), fill_value=0)
+    ).reindex(columns=MESES_DO_ANO, fill_value=0)
     variacao = (por_categoria[mes] - por_categoria.drop(columns=mes).mean(axis=1)).sort_values()
-    deputados = despesas.groupby("mes")["id_deputado"].nunique().reindex(range(1, 13), fill_value=0)
+    # Se a queda viesse de menos deputados gastando, esta série cairia junto no mesmo mês.
+    deputados = despesas.groupby("mes")["id_deputado"].nunique().reindex(MESES_DO_ANO, fill_value=0)
     return MenorMes(meses, mes, variacao, deputados)
 
 
@@ -262,13 +244,15 @@ def fornecedores_da_categoria(
     dados = despesas[despesas["categoria"] == categoria]
     if dados.empty:
         raise ErroDados(f"nenhuma despesa na categoria {categoria!r}")
+    # Valor de cada par deputado-fornecedor: a base das duas perguntas, a do lado do
+    # deputado (depende de um fornecedor?) e a do lado do fornecedor (atende quantos?).
     por_par = dados.groupby(["id_deputado", "fornecedor_id"])[VALOR].sum()
-    total_do_deputado = por_par.groupby(level="id_deputado").sum()
-    maior_do_deputado = por_par.groupby(level="id_deputado").max()
+    por_deputado = por_par.groupby(level="id_deputado")
+    total_do_deputado = por_deputado.sum()
     # Com estornos, o total de um deputado pode ser zero ou negativo; a fração só faz
     # sentido com total positivo, e os outros não contam como dominados por ninguém.
     positivo = total_do_deputado > 0
-    dominante = maior_do_deputado[positivo] / total_do_deputado[positivo] > 0.5
+    dominante = por_deputado.max()[positivo] / total_do_deputado[positivo] > FRACAO_DOMINANTE
     deputados_por_fornecedor = dados.groupby("fornecedor_id")["id_deputado"].nunique()
     exclusivos = deputados_por_fornecedor[deputados_por_fornecedor == 1].index
     return FornecedoresDaCategoria(
@@ -277,7 +261,7 @@ def fornecedores_da_categoria(
         deputados=len(total_do_deputado),
         maiores=maiores_fornecedores(dados, quantidade),
         deputados_com_fornecedor_dominante=int(dominante.sum()),
-        deputados_com_um_so_fornecedor=int((por_par.groupby(level="id_deputado").size() == 1).sum()),
+        deputados_com_um_so_fornecedor=int((por_deputado.size() == 1).sum()),
         fornecedores_de_um_so_deputado=len(exclusivos),
         fracao_valor_de_um_so_deputado=float(
             dados.loc[dados["fornecedor_id"].isin(exclusivos), VALOR].sum() / dados[VALOR].sum()
@@ -335,7 +319,12 @@ class UsoDoTeto:
 
 
 def ler_tetos(caminho: Path) -> pd.DataFrame:
-    """Teto mensal da cota por UF, transcrito do anexo do Ato da Mesa nº 43/2009."""
+    """Teto mensal da cota por UF, transcrito do anexo do Ato da Mesa nº 43/2009.
+
+    Devolve as colunas `uf` e `teto_mensal_centavos`. Levanta ErroDados se o arquivo não
+    tiver exatamente um teto positivo para cada uma das 27 UFs: um estado faltando faria os
+    deputados dele sumirem da comparação sem aviso.
+    """
     tabela = pd.read_csv(caminho, dtype={"uf": "str", "teto_mensal_centavos": "int64"})
     if (
         len(tabela) != UNIDADES_DA_FEDERACAO
@@ -356,7 +345,7 @@ def uso_do_teto(despesas: pd.DataFrame, tetos: pd.DataFrame) -> UsoDoTeto:
     trechos aéreos fica fora da cota (art. 2º, § 3º), e a API não diz quais.
     """
     meses = despesas.groupby("id_deputado")["mes"].nunique()
-    ano_inteiro = despesas[despesas["id_deputado"].isin(meses[meses == 12].index)]
+    ano_inteiro = despesas[despesas["id_deputado"].isin(meses[meses == MESES_NO_ANO].index)]
     chave = ["id_deputado", "uf"]
     total = ano_inteiro.groupby(chave)[VALOR].sum().rename("centavos")
     sem_aereas = (
@@ -366,45 +355,7 @@ def uso_do_teto(despesas: pd.DataFrame, tetos: pd.DataFrame) -> UsoDoTeto:
     tabela = tabela.merge(tetos, on="uf", how="left", validate="many_to_one")
     if tabela["teto_mensal_centavos"].isna().any():
         raise ErroDados("há deputado de uma UF sem teto no arquivo de referência")
-    tabela["teto_anual_centavos"] = 12 * tabela.pop("teto_mensal_centavos").astype("int64")
+    tabela["teto_anual_centavos"] = MESES_NO_ANO * tabela.pop("teto_mensal_centavos").astype("int64")
     tabela["fracao"] = tabela["centavos"] / tabela["teto_anual_centavos"]
     tabela["fracao_sem_aereas"] = tabela["centavos_sem_aereas"] / tabela["teto_anual_centavos"]
-    return UsoDoTeto(tabela, deputados_com_despesa=len(meses), fora_por_meses=int((meses < 12).sum()))
-
-
-# Formatação: números em português, só na hora de exibir.
-
-
-def formatar_reais(centavos: int, compacto: bool = False) -> str:
-    """Valor em reais no formato brasileiro: R$ 1.234,56 ou, compacto, R$ 1,2 mi."""
-    sinal = "-" if centavos < 0 else ""
-    if compacto:
-        reais = abs(centavos) / 100
-        if round(reais) < 1000:
-            return f"{sinal}R$ {formatar_numero(reais, 0)}"
-        # A menor unidade em que o valor, já arredondado, fica abaixo de 1.000: assim
-        # R$ 999.970 vira "R$ 1 mi", e não "R$ 1.000 mil".
-        for limite, sufixo in ((1e3, "mil"), (1e6, "mi"), (1e9, "bi")):
-            valor = round(reais / limite, 1)
-            if valor < 1000 or sufixo == "bi":
-                break
-        casas = 0 if valor.is_integer() else 1  # "R$ 130 mil", não "R$ 130,0 mil"
-        return f"{sinal}R$ {formatar_numero(valor, casas)} {sufixo}"
-    inteiro, resto = divmod(abs(int(centavos)), 100)  # exato: sem float
-    return f"{sinal}R$ {inteiro:,}".replace(",", ".") + f",{resto:02d}"
-
-
-def formatar_inteiro(numero: int) -> str:
-    """Inteiro com ponto de milhar: 226.673."""
-    return f"{int(numero):,}".replace(",", ".")
-
-
-def formatar_percentual(fracao: float, casas: int = 1) -> str:
-    """Fração como percentual brasileiro: 0,3894 vira 38,9%."""
-    return f"{formatar_numero(fracao * 100, casas)}%"
-
-
-def formatar_numero(numero: float, casas: int = 1) -> str:
-    """Número com vírgula decimal e ponto de milhar: 2,1 ou 1.234,5."""
-    texto = f"{numero:,.{casas}f}"
-    return texto.replace(",", "_").replace(".", ",").replace("_", ".")
+    return UsoDoTeto(tabela, deputados_com_despesa=len(meses), fora_por_meses=int((meses < MESES_NO_ANO).sum()))

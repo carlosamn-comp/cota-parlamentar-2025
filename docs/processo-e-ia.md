@@ -161,3 +161,5 @@ Submeti o commit `7a1acdb` a uma segunda revisão. Ela reproduziu a instalação
 | Ajustes de precisão | Telefonia sem "subestimada"; achado 5 diz que as fontes divergem em 3 categorias; conferência descrita como de agregados; 140 das 232 linhas idênticas conferidas e 92 mantidas como hipótese; o arquivo anual "não registra as trocas" de partido; README sem contagem fixa de testes | Os 37 números do README conferidos com o notebook executado |
 
 Ao final, 129 testes passando, nenhum pulado; `ruff` e `mypy --strict` sem apontamentos.
+
+**Verificação depois da segunda revisão (27/10/2026, commit `ccbd075`):** o ensaio passou em 6 de 7 verificações; a única falha foi a esperada, o push ainda não feito. Em contêineres Docker com Linux, Python 3.13.18 e 3.11.18, os 129 testes passaram e o notebook executou sem erros; o texto gerado é idêntico ao do Windows, e as 4 figuras, idênticas pixel a pixel.

@@ -146,3 +146,18 @@ Antes do envio, submeti a entrega a uma revisão crítica e organizei as correç
 **Teste em Docker (27/10/2026, commit `2634af2`):** o commit, empacotado com `git archive` (o que o avaliador recebe), foi instalado do zero em contêineres Linux `python:3.13-slim` (Python 3.13.18) e `python:3.11-slim` (Python 3.11.18). Nos dois, os 114 testes passam e o notebook executa sem erros, em cerca de 2 minutos com a instalação. O texto gerado é idêntico ao do Windows (mesmo hash), e as 4 figuras são idênticas pixel a pixel; só a compressão do PNG muda os bytes.
 
 **Ensaio antes do push (27/10/2026, commit `0f16dc3`):** 6 de 7 verificações passaram. Com `.agents/` e `.codex/` no `.gitignore`, o repositório local ficou limpo; num clone novo, a instalação funciona, os 114 testes passam sem nenhum pulado e o notebook executa do zero. A única falha foi a esperada: os commits ainda não tinham sido enviados, e o push foi feito em seguida.
+
+## Segunda revisão externa, 27/10/2026
+
+Submeti o commit `7a1acdb` a uma segunda revisão. Ela reproduziu a instalação, os testes, o notebook e as figuras, e apontou 4 falhas em cenários de atualização e 1 conclusão mais forte do que a métrica permite, além de 5 ajustes de precisão. Conferi cada ponto no código antes de corrigir.
+
+| Achado | O que mudou | Verificação |
+|---|---|---|
+| Coleta que falha no meio estragava o snapshot anterior | A geração nova é montada e conferida numa pasta de trabalho e só é publicada no fim, com o manifesto por último | Teste: com HTTP 500 na coleta seguinte, os arquivos e a leitura do snapshot anterior ficam intactos |
+| Retomada podia misturar legislaturas | O recorte fica gravado na pasta parcial; retomada com outro recorte é recusada antes de acessar a API | Teste: interrompida com a legislatura 57 e retomada com a 56, a coleta para com `RetomadaIncompativel` |
+| Notebook quebrava se as fontes passassem a concordar | Novo módulo `narrativa`: cada frase do capítulo 2 trata os casos possíveis (batem, divergem a partir de um mês, divergem em meses soltos, só uma fonte tem) | Testes com fontes concordantes, com divergência a partir de um mês e com divergência espalhada |
+| Coleta podia ser publicada com zero despesas | Coleta vazia é recusada; deputados com despesa no arquivo anual e nenhuma na API ficam no manifesto | Testes; no snapshot versionado, são 7 deputados, todos só com telefonia no arquivo |
+| "Uso do teto" mais forte que a métrica | A chamada passa a ser "a mediana das despesas equivale a 98,6% do teto-base anual da UF", com "aproximação" no gráfico e no README | Texto gerado pelo notebook |
+| Ajustes de precisão | Telefonia sem "subestimada"; achado 5 diz que as fontes divergem em 3 categorias; conferência descrita como de agregados; 140 das 232 linhas idênticas conferidas e 92 mantidas como hipótese; o arquivo anual "não registra as trocas" de partido; README sem contagem fixa de testes | Os 37 números do README conferidos com o notebook executado |
+
+Ao final, 129 testes passando, nenhum pulado; `ruff` e `mypy --strict` sem apontamentos.

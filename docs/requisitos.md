@@ -3,7 +3,7 @@
 Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o atende. O documento original do desafio não é publicado aqui.
 
 **Tipo:** **O** = obrigatório; **D** = diferencial (valorizado na avaliação); **O\*** = aparece como diferencial, mas a entrega exige GitHub.
-**Situação:** ✅ atendido; ⏳ pendente até a entrega.
+**Situação:** ✅ atendido, de forma verificável no repositório; 🔎 **ver evidência**, critério subjetivo (qualidade, beleza, criatividade), em que a matriz só aponta onde olhar e o julgamento cabe ao avaliador; ⏳ pendente.
 
 ## Visão geral e extração dos dados
 
@@ -39,7 +39,7 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | D4 | Documentar os processos | D | `docs/metodologia.md` | Decisões com evidência | ✅ |
 | D5 | README bem estruturado | D | `README.md` | Resultados, como rodar, estrutura e links | ✅ |
 | D6 | Type hinting | D | `src/ceap` | Funções e dataclasses tipadas | ✅ |
-| D7 | Código limpo e legível | D | Pacote com módulos de uma responsabilidade cada | `src/ceap/*.py` | ✅ |
+| D7 | Código limpo e legível | D | Pacote com módulos de uma responsabilidade cada | `src/ceap/*.py` | 🔎 ver evidência |
 | D8 | Tratamento consistente de erros | D | Exceções próprias em `src/ceap/erros.py` | Cada erro levantado tem teste | ✅ |
 | D9 | Estrutura lógica do código | D | Cliente → coleta → preparação → conferência → análise → figuras | Dependências num sentido só: cada módulo importa apenas etapas anteriores ou `erros.py`, sem ciclos | ✅ |
 | D10 | Simplicidade e qualidade | D | Sem banco de dados nem servidor; dependências mínimas | `requirements.txt` | ✅ |
@@ -47,11 +47,11 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | D12 | Código organizado | D | Estrutura do repositório | Descrita no README | ✅ |
 | D13 | Uso eficiente de bibliotecas | D | pandas para agregações; biblioteca padrão no servidor de testes | `src/ceap/analise.py`, `tests/servidor_falso.py` | ✅ |
 | D14 | Manipulação clara dos dados | D | Etapas nomeadas, com conferência de soma e contagem | Tabela de etapas no notebook (seção 2.1) | ✅ |
-| D15 | Storytelling | D | Notebook: resumo → contexto → confiabilidade → capítulos → limites | `notebooks/analise.ipynb` | ✅ |
+| D15 | Storytelling | D | Notebook: resumo → contexto → confiabilidade → capítulos → limites | `notebooks/analise.ipynb` | 🔎 ver evidência |
 | D16 | Contextualizar as escolhas analíticas | D | Caixas de decisão no notebook | Seções 1 e 2 | ✅ |
-| D17 | Narrativa coerente | D | Cada capítulo responde a uma subpergunta | Seções 3 a 7 | ✅ |
-| D18 | Insights relevantes e criativos | D | Curva com e sem passagens; API comparada com o arquivo anual | Achados 3 e 5 | ✅ |
-| D19 | Visualizações informativas e bonitas | D | Padrão visual único, cores validadas para daltonismo | `reports/figures` | ✅ |
+| D17 | Narrativa coerente | D | Cada capítulo responde a uma subpergunta | Seções 3 a 7 | 🔎 ver evidência |
+| D18 | Insights relevantes e criativos | D | Curva com e sem passagens; API comparada com o arquivo anual | Achados 3 e 5 | 🔎 ver evidência |
+| D19 | Visualizações informativas e bonitas | D | Padrão visual único, cores validadas para daltonismo | `reports/figures` | 🔎 ver evidência |
 | D20 | Comunicar os problemas | D | `docs/problemas.md` | 12 problemas com evidência | ✅ |
 | D21 | Documentar as soluções | D | `docs/problemas.md` | Coluna "solução" | ✅ |
 | D22 | Sugerir saídas para o que não foi resolvido | D | `docs/problemas.md` e seção 7 do notebook | Pedido via Lei de Acesso à Informação, comparação com o teto por estado | ✅ |
@@ -71,4 +71,4 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | O9 | O código não espera entrada do usuário | O | Comandos com valores padrão | `tests/test_cli.py` roda a coleta com a entrada fechada | ✅ |
 | O10 | Notificar a entrega por e-mail | O | E-mail do candidato | E-mail enviado | ⏳ |
 
-**Resumo:** 43 de 46 itens atendidos (são 2 da visão geral, 8 de extração, 4 de visualização, 22 diferenciais e 10 de entrega). Os 3 pendentes (O1, O7 e O10) dependem do envio do e-mail e da possível entrevista.
+**Resumo:** dos 46 itens (2 da visão geral, 8 de extração, 4 de visualização, 22 diferenciais e 10 de entrega), 38 estão atendidos de forma verificável, 5 são critérios subjetivos com a evidência indicada (D7, D15, D17, D18 e D19) e 3 estão pendentes (O1, O7 e O10), porque dependem do envio do e-mail e da possível entrevista.

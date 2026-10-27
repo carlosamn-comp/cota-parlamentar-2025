@@ -16,7 +16,11 @@ PREFIXO_PASSAGEM_AEREA = "PASSAGEM AÉREA"
 # Regra fixada antes de olhar os dados: categoria com menos de 1% do total vai para "Outras".
 LIMITE_OUTRAS = 0.01
 MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+MESES_EXTENSO = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
+                 "setembro", "outubro", "novembro", "dezembro")
 _SIGLAS = {"sigepa": "SIGEPA", "rpa": "RPA", "distrito federal": "Distrito Federal"}
+# Nomes de exibição escolhidos à mão. O dataset mantém sempre o nome oficial.
+_NOMES_EXIBICAO = {"COMBUSTÍVEIS E LUBRIFICANTES.": "Combustível"}
 
 
 @dataclass(frozen=True)
@@ -36,10 +40,17 @@ class Concentracao:
 
 def nome_curto(categoria: str) -> str:
     """Nome de categoria legível: sem caixa alta, sem ponto final e com a vírgula no lugar."""
+    if categoria in _NOMES_EXIBICAO:
+        return _NOMES_EXIBICAO[categoria]
     texto = re.sub(r"\s*,\s*", ", ", categoria).strip().rstrip(".").lower()
     for minusculo, correto in _SIGLAS.items():
         texto = texto.replace(minusculo, correto)
     return texto[:1].upper() + texto[1:]
+
+
+def nome_em_frase(nome: str) -> str:
+    """Nome para o meio de uma frase: só a primeira letra muda, e as siglas ficam."""
+    return nome[:1].lower() + nome[1:]
 
 
 def eh_passagem_aerea(despesas: pd.DataFrame) -> pd.Series:
@@ -86,6 +97,28 @@ def concentracao(despesas: pd.DataFrame) -> Concentracao:
     return Concentracao(curva, acumulado.reset_index(drop=True), quantidade, len(fora), int(fora.sum()))
 
 
+def maiores_fornecedores(despesas: pd.DataFrame, quantidade: int = 5) -> pd.DataFrame:
+    """Maiores fornecedores pelo valor líquido, cada um com o nome mais frequente do seu CNPJ."""
+    # O mesmo CNPJ aparece com grafias diferentes (ex.: "TAM" e "LATAM Airlines Brasil");
+    # o agrupamento é sempre pelo CNPJ, e o nome serve só para exibir.
+    nomes = despesas.groupby("fornecedor_id")["fornecedor_nome"].agg(
+        lambda nomes: nomes.value_counts().sort_index().idxmax()
+    )
+    soma = despesas.groupby("fornecedor_id")[VALOR].sum().sort_values(ascending=False).head(quantidade)
+    return pd.DataFrame(
+        {
+            "fornecedor_id": soma.index,
+            "nome": nomes.loc[soma.index].to_numpy(),
+            "centavos": soma.to_numpy(),
+            "participacao": soma.to_numpy() / despesas[VALOR].sum(),
+        }
+    )
+
+
+def fornecedores_com_mais_de_um_nome(despesas: pd.DataFrame) -> int:
+    return int((despesas.groupby("fornecedor_id")["fornecedor_nome"].nunique() > 1).sum())
+
+
 def por_deputado_mes(despesas: pd.DataFrame) -> pd.Series:
     """Valor de cada deputado em cada mês em que ele teve alguma despesa."""
     return despesas.groupby(["id_deputado", "mes"])[VALOR].sum()
@@ -98,8 +131,10 @@ def formatar_reais(centavos: int, compacto: bool = False) -> str:
         reais = abs(centavos) / 100
         for limite, sufixo in ((1e9, "bi"), (1e6, "mi"), (1e3, "mil")):
             if reais >= limite:
-                return f"{sinal}R$ {_numero_br(reais / limite, 1)} {sufixo}"
-        return f"{sinal}R$ {_numero_br(reais, 0)}"
+                valor = round(reais / limite, 1)
+                casas = 0 if valor.is_integer() else 1  # "R$ 130 mil", não "R$ 130,0 mil"
+                return f"{sinal}R$ {formatar_numero(valor, casas)} {sufixo}"
+        return f"{sinal}R$ {formatar_numero(reais, 0)}"
     inteiro, resto = divmod(abs(int(centavos)), 100)  # exato: sem float
     return f"{sinal}R$ {inteiro:,}".replace(",", ".") + f",{resto:02d}"
 
@@ -110,9 +145,10 @@ def formatar_inteiro(numero: int) -> str:
 
 
 def formatar_percentual(fracao: float, casas: int = 1) -> str:
-    return f"{_numero_br(fracao * 100, casas)}%"
+    return f"{formatar_numero(fracao * 100, casas)}%"
 
 
-def _numero_br(numero: float, casas: int) -> str:
+def formatar_numero(numero: float, casas: int = 1) -> str:
+    """Número com vírgula decimal e ponto de milhar: 2,1 ou 1.234,5."""
     texto = f"{numero:,.{casas}f}"
     return texto.replace(",", "_").replace(".", ",").replace("_", ".")

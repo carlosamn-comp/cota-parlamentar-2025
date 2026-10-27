@@ -19,6 +19,11 @@ Cada decisão, com o motivo e a evidência que a sustenta. A origem de cada uma 
 | Dimensões | UF sim; partido não | A UF não muda durante o mandato. O partido muda (186 deputados trocaram de partido na legislatura) e a lista não informa a data da troca |
 | Categorias | Validadas contra a tabela oficial `/referencias/deputados/tipoDespesa` | Uma categoria nova é sinalizada no relatório, sem ser descartada. Em 2025, as 20 categorias da API estão na tabela |
 | Conferência | Comparar API e arquivo anual por categoria e por mês, em linhas e valor | 18 de 21 categorias batem exatamente; as 3 divergentes estão descritas em `problemas.md` (item 7) |
+| Nomes nas figuras | Nome oficial em caixa baixa e sem ponto final; "Combustíveis e lubrificantes" vira "Combustível" | Legibilidade. O dataset mantém sempre o nome oficial |
+| Fornecedor | Agrupar pelo CNPJ, nunca pelo nome | O mesmo CNPJ aparece com grafias diferentes (`problemas.md`, item 12) |
+| "Outras" | Categoria com menos de 1% do total vai para "Outras" | Regra fixada antes de olhar os dados, para não escolher o corte pelo resultado |
+| Achados | Todo número do texto do notebook é calculado por código, e os títulos das figuras também | Se o snapshot mudar, o texto muda junto; nenhum número fica desatualizado à mão |
+| Contexto legal | Teto mensal por estado e saldo acumulado ao longo do ano | Ato da Mesa nº 43/2009, anexo e art. 13 (versão consolidada, consultada em 26/10/2026) |
 
 ## Dicionário de dados
 

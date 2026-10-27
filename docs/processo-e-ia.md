@@ -22,6 +22,7 @@
 | Prazo de entrega | **Informado pelo candidato** | Cronograma refeito para terminar antes do vencimento |
 | Coletar só os deputados em exercício em 2025 | Proposta pela IA; **o candidato questionou se haveria perda de dados** | Os 70 deputados excluídos têm 0 despesas em 2025 na API, e os 562 do arquivo anual estão todos na lista. A checagem ficou permanente no código |
 | Coleta sequencial, com retomada | **Pergunta do candidato sobre velocidade**; a IA mediu as alternativas | 4 a 8 conexões em paralelo ganharam só 13% a 21%; a retomada evita recomeçar do zero após uma falha |
+| Nome "Combustível" nas figuras | **Pedido do candidato**, para um nome mais claro que "Combustíveis e lubrificantes" | O dataset continua com o nome oficial; a troca vale só para exibição |
 | Manter as linhas idênticas | A regra aprovada era remover linhas idênticas. **A IA reviu a regra depois da conferência**, apresentou a evidência e **o candidato confirmou** a mudança | No arquivo anual, as linhas equivalentes têm passageiro ou trecho diferentes: são bilhetes distintos (ver `problemas.md`, item 10) |
 
 **Propostas descartadas:** as notas numéricas de adequação das APIs (os pesos eram arbitrários) e a análise por partido (o partido muda durante o mandato).
@@ -87,3 +88,18 @@ Código: `ceap.preparacao` e `ceap.conferencia`. Os números abaixo vêm do snap
 | Revisão visual | Os 4 PNGs foram abertos e revisados. Corrigidos: rótulos de categoria cortados, rótulo sobre a linha e um texto com dois "R$" que o matplotlib desenhava como fórmula |
 | Somas das figuras | Testadas: as barras somam 100%, a curva vai de 0 a 100% e a soma mensal é igual ao total |
 | Suíte de testes | 93 testes passando, nenhum pulado |
+
+## Achados (B5), 26/10/2026
+
+Cada hipótese foi conferida nos dados **antes** de virar texto. Duas mudaram a redação.
+
+| Hipótese | Verificação | Resultado |
+|---|---|---|
+| Janeiro é mais baixo por causa do recesso | Queda por categoria e número de deputados com despesa por mês | Janeiro fica 20,2% abaixo da média; a queda vem de passagens e divulgação; o número de deputados com despesa varia só de 512 a 522. Fica como coincidência com o recesso, **não como causa** |
+| A concentração em fornecedores vem das companhias aéreas | Curva sem as passagens aéreas | **Não se confirmou:** sem passagens, 8,0% dos fornecedores ainda somam 80% do valor (contra 6,6%) |
+| As categorias de deslocamento passam a divulgação | Soma das categorias de transporte | Passam (cerca de 45% contra 38,9%), mas o agrupamento seria uma escolha nossa; o texto compara só categorias oficiais |
+| Os valores negativos são poucos | Contagem por categoria | São 13.319 lançamentos (−R$ 16,3 mi), quase todos de passagens SIGEPA. Somar só os positivos inflaria essas passagens em 33,4% |
+| O maior fornecedor tem 6% | Agrupamento por CNPJ, e não por nome | Tem 12,0%: o mesmo CNPJ aparecia com dois nomes (`problemas.md`, item 12) |
+| O teto da cota varia por estado | Ato da Mesa nº 43/2009 | Confirmado (anexo com valor por estado; saldo acumula no ano, art. 13) |
+
+O texto dos achados e os títulos das figuras são gerados por código a partir do snapshot. O notebook executa sem erros em cerca de 60 s, e a suíte tem 95 testes passando, nenhum pulado.

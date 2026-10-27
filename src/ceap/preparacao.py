@@ -52,6 +52,7 @@ class RelatorioPreparacao:
     linhas_identicas_mantidas: int
     soma_linhas_identicas_centavos: int
     categorias_das_linhas_identicas: tuple[str, ...]
+    linhas_identicas_por_mes: dict[int, int]  # mês de referência → linhas iguais a outra
     registros_finais: int
     soma_final_centavos: int
     glosa_ausente: int
@@ -155,6 +156,9 @@ def preparar_snapshot(snapshot: Snapshot, ano: int = 2025) -> tuple[pd.DataFrame
         linhas_identicas_mantidas=int(identica.sum()),
         soma_linhas_identicas_centavos=int(bruto.loc[identica, "valorLiquido"].sum()),
         categorias_das_linhas_identicas=tuple(sorted(bruto.loc[identica, "tipoDespesa"].unique())),
+        linhas_identicas_por_mes={
+            int(mes): int(linhas) for mes, linhas in bruto.loc[identica, "mes"].value_counts().sort_index().items()
+        },
         registros_finais=len(final),
         soma_final_centavos=soma_final,
         glosa_ausente=int((~com_glosa).sum()),

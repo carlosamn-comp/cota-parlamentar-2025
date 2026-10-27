@@ -111,18 +111,30 @@ def test_partido_constante_no_arquivo_para_quem_trocou_na_lista():
     assert resultado.trocaram_e_estao_no_arquivo == 1
 
 
-def test_confiabilidade_abre_mes_a_mes_so_o_que_as_duas_fontes_tem_e_diverge():
+def test_confiabilidade_abre_mes_a_mes_toda_categoria_que_as_duas_fontes_tem():
     api = pd.DataFrame(
-        {"categoria": ["A", "S", "S", "S"], "mes": [1, 1, 8, 9], "valor_liquido_centavos": [10, 100, 300, 100]}
+        {"categoria": ["A", "S", "S", "S"], "mes": [1, 1, 11, 12], "valor_liquido_centavos": [10, 100, 300, 100]}
     )
     arquivo = pd.DataFrame(
         {"categoria": ["A", "S", "M"], "mes": [1, 1, 3], "valor_liquido_centavos": [10, 100, -40]}
     )
     resultado = confiabilidade(api, arquivo)
     assert resultado.categorias_que_conferem == 1
-    assert resultado.divergentes == ["M", "S"]
-    assert list(resultado.por_mes) == ["S"]  # M só existe no arquivo: não precisa abrir por mês
-    assert resultado.so_no_arquivo.to_dict() == {"M": -40}
+    assert resultado.divergentes == ["S", "M"]  # da maior diferença em valor para a menor
+    assert list(resultado.por_mes) == ["A", "S"]  # A bate, mas também é aberta: M só existe no arquivo
+    assert (resultado.so_numa_fonte("M"), resultado.so_numa_fonte("S")) == ("arquivo", None)
     assert resultado.valores("S") == (500, 100)
-    assert resultado.so_na_api_desde("S", 8) == (400, pytest.approx(400 / 500))
-    assert resultado.meses_divergentes("S") == 2
+    assert resultado.valores("inexistente") == (0, 0)
+    assert resultado.meses_divergentes("S") == [11, 12]
+    assert resultado.meses_divergentes("A") == []
+    assert resultado.divergencia_desde("S") == 11  # de janeiro a outubro bate; de novembro em diante, não
+    assert resultado.diferenca_desde("S", 11) == (400, 2, 0)
+
+
+def test_divergencia_espalhada_ou_desde_janeiro_nao_tem_mes_de_inicio():
+    meses = list(range(1, 13))
+    api = pd.DataFrame({"categoria": "S", "mes": meses, "valor_liquido_centavos": [10] * 12})
+    espalhada = api.assign(valor_liquido_centavos=[10, 9] + [10] * 10)
+    toda = api.assign(valor_liquido_centavos=[9] * 12)
+    assert confiabilidade(api, espalhada).divergencia_desde("S") is None
+    assert confiabilidade(api, toda).divergencia_desde("S") is None  # divergir o ano todo não é "parar num mês"

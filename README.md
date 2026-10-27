@@ -55,6 +55,8 @@ pip install -e ".[dev]"
 
 Depois, `ruff check` e `mypy` (modo estrito) rodam sem apontamentos.
 
+**Integração contínua:** a cada push, o GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) instala o projeto num Linux limpo, com Python 3.11 e 3.13, e roda o ruff, o mypy, os testes e o notebook do início ao fim. Por último, confere se o texto do notebook executado é idêntico ao do notebook versionado (`scripts/conferir_notebook.py`), para o que está no repositório nunca ficar atrás do código.
+
 ## Como funciona
 
 ```
@@ -69,7 +71,11 @@ arquivo anual ──────┘ (conferência da lista)           └── 
 | `coleta.py` | Despesas de cada deputado em exercício em 2025, conferidas com o total anunciado; snapshot com manifesto e hashes |
 | `preparacao.py` | Centavos inteiros, tipos, pseudonimização de CPF, UF e validação das categorias |
 | `conferencia.py` | API comparada com o arquivo anual, por categoria e por mês |
-| `analise.py`, `figuras.py` | Agregações e as 4 figuras |
+| `analise.py` | As contas de cada capítulo, devolvidas prontas para o notebook só escrever o texto |
+| `narrativa.py` | As frases que dependem da conferência entre as fontes, com um caso para cada resultado possível |
+| `figuras.py` | As 4 figuras, num padrão visual único |
+| `formatacao.py` | Números e nomes em português (R$, percentuais, meses, categorias), usados só na exibição |
+| `erros.py` | Exceções próprias: de coleta (rede, contrato da API, coleta incompleta) e de dados (conferências) |
 
 ## Decisões que mudam o resultado
 
@@ -101,7 +107,8 @@ data/raw/        snapshot da coleta, com manifesto e log
 data/externo/    arquivo anual oficial, usado na conferência
 reports/figures/ as 4 figuras em PNG
 docs/            metodologia, problemas, processo e uso de IA, matriz de requisitos
-scripts/         prova de viabilidade da coleta
+scripts/         prova de viabilidade da coleta e conferência do texto do notebook
+.github/         integração contínua (GitHub Actions)
 .claude/         hook e skill usados com o Claude Code
 ```
 

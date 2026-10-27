@@ -34,14 +34,14 @@ Cada requisito do desafio sobre o trabalho, parafraseado, ligado ao lugar do rep
 | ID | Requisito | Tipo | Onde é atendido | Evidência | Situação |
 |---|---|---|---|---|---|
 | D1 | Usar Git | D | Histórico de commits | Um commit por bloco de trabalho | ✅ |
-| D2 | Usar uma plataforma Git | O\* | GitHub | Repositório privado `carlosamn-comp/cota-parlamentar-2025` | ✅ |
+| D2 | Usar uma plataforma Git | O\* | GitHub | Repositório privado `carlosamn-comp/cota-parlamentar-2025`, com integração contínua no GitHub Actions (`.github/workflows/ci.yml`) | ✅ |
 | D3 | Comentários no código | D | `src/ceap` | Comentários explicam o porquê; docstrings nas funções públicas | ✅ |
 | D4 | Documentar os processos | D | `docs/metodologia.md` | Decisões com evidência | ✅ |
 | D5 | README bem estruturado | D | `README.md` | Resultados, como rodar, estrutura e links | ✅ |
 | D6 | Type hinting | D | `src/ceap` | Funções e dataclasses tipadas; `mypy --strict` sem erros no pacote (configurado no `pyproject.toml`) | ✅ |
-| D7 | Código limpo e legível | D | Pacote com módulos de uma responsabilidade cada | `src/ceap/*.py`; `ruff check` sem apontamentos | 🔎 ver evidência |
+| D7 | Código limpo e legível | D | Pacote com módulos de uma responsabilidade cada | `src/ceap/*.py`; `ruff check` sem apontamentos, conferido a cada push no CI | 🔎 ver evidência |
 | D8 | Tratamento consistente de erros | D | Exceções próprias em `src/ceap/erros.py` | Cada erro levantado tem teste | ✅ |
-| D9 | Estrutura lógica do código | D | Cliente → coleta → preparação → conferência → análise → figuras | Dependências num sentido só: cada módulo importa apenas etapas anteriores ou `erros.py`, sem ciclos | ✅ |
+| D9 | Estrutura lógica do código | D | Cliente → coleta → preparação → conferência → análise → narrativa e figuras | Dependências num sentido só: cada módulo importa apenas etapas anteriores, `erros.py` ou `formatacao.py`, sem ciclos | ✅ |
 | D10 | Simplicidade e qualidade | D | Sem banco de dados nem servidor; dependências mínimas | `requirements.txt` | ✅ |
 | D11 | Documentar o desenvolvimento | D | `docs/processo-e-ia.md` | Escrito bloco a bloco, durante o trabalho | ✅ |
 | D12 | Código organizado | D | Estrutura do repositório | Descrita no README | ✅ |

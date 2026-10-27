@@ -13,9 +13,10 @@ Usei o **Claude Code** (Anthropic) como assistente: ele pesquisou a documentaç�
 1. **Suíte completa e limpa:** todos os testes passam, sem nenhum pulado ou marcado como falha esperada. O ensaio da entrega confere isso num ambiente novo.
 2. **Todo erro levantado tem teste:** cada exceção de `src/ceap/erros.py` é provocada por pelo menos um teste.
 3. **API testada sem a rede:** o cliente HTTP e a coleta rodam contra um servidor local que imita a API e registra as chamadas.
-4. **Dependências num sentido só:** cada módulo importa apenas etapas anteriores ou `erros.py`, sem ciclos.
+4. **Dependências num sentido só:** cada módulo importa apenas etapas anteriores, `erros.py` ou `formatacao.py` (que não dependem de nenhum outro), sem ciclos.
 5. **Documentação fiel ao código:** os números do texto são calculados a partir do snapshot, e cada requisito do desafio sobre o trabalho aponta para a sua evidência (`requisitos.md`).
-6. **Estilo e tipos verificados:** `ruff` e `mypy` em modo estrito, sem apontamentos (extras de desenvolvimento no `pyproject.toml`).
+6. **Estilo e tipos verificados:** `ruff` (também no notebook) e `mypy` em modo estrito, sem apontamentos (extras de desenvolvimento no `pyproject.toml`).
+7. **Verificação a cada push:** o GitHub Actions repete testes, estilo, tipos e notebook num Linux limpo, com Python 3.11 e 3.13, e confere que o notebook versionado é o que o código produz.
 
 ## Principais decisões
 
@@ -163,3 +164,18 @@ Submeti o commit `7a1acdb` a uma segunda revisão. Ela reproduziu a instalação
 Ao final, 129 testes passando, nenhum pulado; `ruff` e `mypy --strict` sem apontamentos.
 
 **Verificação depois da segunda revisão (27/10/2026, commit `ccbd075`):** o ensaio passou em 6 de 7 verificações; a única falha foi a esperada, o push ainda não feito. Em contêineres Docker com Linux, Python 3.13.18 e 3.11.18, os 129 testes passaram e o notebook executou sem erros; o texto gerado é idêntico ao do Windows, e as 4 figuras, idênticas pixel a pixel.
+
+## Integração contínua e refinamento do código, 27/10/2026
+
+Pedi duas melhorias finais: transformar a falta de integração contínua, que eu mesmo listava como ponto fraco, em verificação automática, e revisar o código com o olhar de um desenvolvedor sênior, sem mudar nenhum resultado.
+
+| Item | O que mudou | Verificação |
+|---|---|---|
+| CI | Workflow do GitHub Actions: instalação pelo `requirements.txt`, ruff, mypy estrito, pytest e notebook, em Python 3.11 e 3.13. `scripts/conferir_notebook.py` compara o texto do notebook executado com o do versionado | Os mesmos passos em contêineres Docker com Linux (Python 3.11 e 3.13): tudo passou, texto idêntico nas 24 células |
+| `ruff check` no notebook | O ruff também analisa notebooks, e `ruff check` sem argumentos acusava 34 apontamentos em `analise.ipynb`: imports fora de ordem, 3 ponto e vírgulas inúteis e linhas longas nas f-strings que montam o texto. Os dois primeiros foram corrigidos; o limite de linha deixou de valer só para notebooks | `ruff check` sem apontamentos no repositório inteiro |
+| Formatação separada | `formatacao.py` reúne tudo o que vira texto em português (R$, percentuais, meses, nomes de categoria); `analise.py` fica só com as contas | Testes da formatação em `tests/test_formatacao.py` |
+| Coleta em etapas | `coletar` deixou de ser uma função de 115 linhas e virou 6 etapas nomeadas; a coleta por deputado, a consolidação e a conferência da lista foram para funções próprias | Os 27 testes da coleta e da linha de comando passam sem mudança |
+| Um lugar para cada nome | A coluna de valor (`VALOR`) é definida só na preparação, onde nasce; os meses do ano e o limiar de "fornecedor dominante" viraram constantes com nome; o acabamento repetido dos eixos das figuras virou uma função | — |
+| Documentação no código | Docstrings em todas as funções e classes públicas e nos auxiliares menos óbvios, com o que cada uma devolve e quando levanta erro; comentários só onde explicam o porquê | `ruff` e `mypy --strict` sem apontamentos |
+
+Ao final, 130 testes passando, nenhum pulado. O texto do notebook ficou idêntico ao de antes do refinamento nas 24 células, e as 4 figuras saíram com os mesmos bytes.

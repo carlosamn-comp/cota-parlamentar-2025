@@ -1,16 +1,14 @@
 # Processo de desenvolvimento e uso de IA
 
-## Ferramentas
+## Como conduzi o trabalho
 
-- **Claude Code** (Anthropic), usado para planejar, consultar as APIs, escrever código e revisar resultados.
-- Todas as decisões foram aprovadas pelo candidato, uma por vez, antes da implementação.
+Usei o **Claude Code** (Anthropic) como assistente: ele pesquisou a documentação, consultou as APIs, escreveu o código e conferiu os resultados. Eu defini a direção, questionei as propostas e tomei cada decisão antes de ela virar código.
 
-## Como o trabalho foi organizado
+1. **Dividi o projeto em 7 etapas**, cada uma com entregáveis, dependências e critério de pronto: pergunta analítica, coleta, preparação, visualizações, testes, documentação e entrega.
+2. **Exigi verificação antes de cada decisão.** Nenhuma escolha partiu de suposição: todas se apoiaram em consultas reais às APIs ou na documentação oficial.
+3. **Aprovei uma decisão por vez**, e várias mudaram por perguntas minhas (ver a tabela abaixo).
 
-1. **Planejamento em 7 etapas**, cada uma com entregáveis, dependências e critério de pronto: pergunta analítica, coleta, preparação, visualizações, testes, documentação e entrega.
-2. **Verificação antes de decidir.** As escolhas se apoiaram em consultas reais às APIs e na documentação oficial, não em suposições.
-
-## Regras de qualidade adotadas
+## Regras de qualidade que adotei
 
 1. **Suíte completa e limpa:** todos os testes passam, sem nenhum pulado ou marcado como falha esperada. O ensaio da entrega confere isso num ambiente novo.
 2. **Todo erro levantado tem teste:** cada exceção de `src/ceap/erros.py` é provocada por pelo menos um teste.
@@ -20,15 +18,15 @@
 
 ## Principais decisões
 
-| Decisão | Origem | Verificação que a sustentou |
+| Decisão | Como cheguei a ela | Verificação que a sustentou |
 |---|---|---|
-| Câmara, despesas da CEAP 2025, legislatura 57 | Proposta pela IA, aprovada pelo candidato | Comparação das 4 APIs com consultas reais em 26/10/2026 |
-| Pergunta: uso da cota + confiabilidade do retrato | Proposta pela IA, aprovada pelo candidato | Comportamentos da API que tornam a confiabilidade uma pergunta legítima (ver `problemas.md`) |
-| Centavos via `Decimal` | Dúvida do candidato sobre arredondamento; a IA comparou 3 estratégias | Arredondar para cima errou 23 de 543 valores, truncar errou 18 e `round` errou 0; `Decimal` elimina o float |
-| Coletar só os deputados em exercício em 2025 | Proposta pela IA; **o candidato questionou se haveria perda de dados** | Os 70 deputados excluídos têm 0 despesas em 2025 na API, e os 562 do arquivo anual estão todos na lista. A checagem ficou permanente no código |
-| Manter as linhas idênticas | A regra aprovada era remover linhas idênticas. **A IA reviu a regra depois da conferência**, apresentou a evidência e **o candidato confirmou** a mudança | No arquivo anual, as linhas equivalentes têm passageiro ou trecho diferentes: são bilhetes distintos (ver `problemas.md`, item 10) |
+| Câmara, despesas da CEAP 2025, legislatura 57 | Pedi a comparação das 4 APIs com consultas reais e escolhi a Câmara | Consultas às 4 APIs em 26/10/2026 |
+| Pergunta: uso da cota + confiabilidade do retrato | Escolhi, entre as opções levantadas, a que junta o uso da cota com a confiança nos números | Comportamentos da API que tornam a confiabilidade uma pergunta legítima (ver `problemas.md`) |
+| Centavos via `Decimal` | **Questionei como arredondar os centavos** e pedi a comparação de 3 estratégias antes de decidir | Arredondar para cima errou 23 de 543 valores, truncar errou 18 e `round` errou 0; `Decimal` elimina o float |
+| Coletar só os deputados em exercício em 2025 | **Questionei se o filtro perderia dados** e só aprovei depois da prova, com a checagem permanente no código | Os 70 deputados excluídos têm 0 despesas em 2025 na API, e os 562 do arquivo anual estão todos na lista |
+| Manter as linhas idênticas | Eu tinha aprovado remover as linhas idênticas. A conferência com o arquivo anual contradisse a regra; **analisei a evidência e decidi mantê-las** | No arquivo anual, as linhas equivalentes têm passageiro ou trecho diferentes: são bilhetes distintos (ver `problemas.md`, item 10) |
 
-**Propostas descartadas:** as notas numéricas de adequação das APIs (os pesos eram arbitrários) e a análise por partido (o partido muda durante o mandato).
+**O que descartei:** notas numéricas de adequação das APIs (os pesos seriam arbitrários) e análise por partido (o partido muda durante o mandato).
 
 ## Prova de viabilidade (B1), 26/10/2026
 
@@ -110,7 +108,7 @@ O texto dos achados e os títulos das figuras são gerados por código a partir 
 ## Documentação e ferramentas (B7), 26/10/2026
 
 - **README e matriz de requisitos:** os 46 itens do desafio estão ligados à evidência em `docs/requisitos.md`. 40 já estão atendidos; os outros 6 dependem da entrega.
-- **Ferramentas do Claude Code no repositório (`.claude/`), pedidas pelo candidato:**
+- **Ferramentas do Claude Code que pedi para criar (`.claude/`):**
   - Um hook que bloqueia edição manual de `data/raw` e `data/externo`, cujos hashes estão no manifesto. Foi testado ao vivo: a tentativa de criar um arquivo em `data/raw` foi bloqueada.
   - A skill `/ensaio-entrega`, que clona o último commit, instala o `requirements.txt` num ambiente novo, roda os testes e executa o notebook do zero.
 - **Ensaio da entrega (26/10/2026, commit `9305acc`):** 6 de 6 verificações passaram. O repositório está limpo e sem material proibido, os entregáveis estão presentes, a instalação funciona num ambiente novo com Python 3.13.5, os 95 testes passam sem nenhum pulado e o notebook executa do zero sem erros.

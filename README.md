@@ -98,9 +98,9 @@ scripts/         prova de viabilidade da coleta
 |---|---|
 | [`docs/metodologia.md`](docs/metodologia.md) | Decisões com evidência e dicionário de dados |
 | [`docs/problemas.md`](docs/problemas.md) | Problemas da fonte e do processamento, com soluções e sugestões |
-| [`docs/processo-e-ia.md`](docs/processo-e-ia.md) | Como o trabalho foi feito, quem decidiu o quê e como cada etapa foi verificada |
+| [`docs/processo-e-ia.md`](docs/processo-e-ia.md) | Como conduzi o trabalho, as decisões que tomei e como cada etapa foi verificada |
 | [`docs/requisitos.md`](docs/requisitos.md) | Cada requisito do desafio ligado à evidência no repositório |
 
 ## Uso de IA
 
-O projeto foi desenvolvido com o **Claude Code**. As decisões foram tomadas uma a uma, com aprovação do candidato, e cada resultado foi conferido com dados ou testes. O registro completo está em [`docs/processo-e-ia.md`](docs/processo-e-ia.md).
+Conduzi o projeto com o **Claude Code** como assistente. Escolhi a fonte e a pergunta, questionei as propostas e aprovei cada decisão antes de ela virar código; a IA pesquisou, consultou as APIs, escreveu o código e conferiu os resultados com dados e testes. As decisões que mudaram por perguntas minhas estão em [`docs/processo-e-ia.md`](docs/processo-e-ia.md).

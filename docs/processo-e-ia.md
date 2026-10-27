@@ -22,7 +22,7 @@
 | Prazo de entrega | **Informado pelo candidato** | Cronograma refeito para terminar antes do vencimento |
 | Coletar só os deputados em exercício em 2025 | Proposta pela IA; **o candidato questionou se haveria perda de dados** | Os 70 deputados excluídos têm 0 despesas em 2025 na API, e os 562 do arquivo anual estão todos na lista. A checagem ficou permanente no código |
 | Coleta sequencial, com retomada | **Pergunta do candidato sobre velocidade**; a IA mediu as alternativas | 4 a 8 conexões em paralelo ganharam só 13% a 21%; a retomada evita recomeçar do zero após uma falha |
-| Manter as linhas idênticas | A regra aprovada era remover linhas idênticas. **A IA reviu a regra depois da conferência** e apresentou a evidência ao candidato | No arquivo anual, as linhas equivalentes têm passageiro ou trecho diferentes: são bilhetes distintos (ver `problemas.md`, item 10) |
+| Manter as linhas idênticas | A regra aprovada era remover linhas idênticas. **A IA reviu a regra depois da conferência**, apresentou a evidência e **o candidato confirmou** a mudança | No arquivo anual, as linhas equivalentes têm passageiro ou trecho diferentes: são bilhetes distintos (ver `problemas.md`, item 10) |
 
 **Propostas descartadas:** as notas numéricas de adequação das APIs (os pesos eram arbitrários) e a análise por partido (o partido muda durante o mandato).
 
@@ -76,3 +76,14 @@ Código: `ceap.preparacao` e `ceap.conferencia`. Os números abaixo vêm do snap
 | Fornecedores pessoa física pseudonimizados | 214, em 1.848 lançamentos; nenhum CPF no dataset |
 | Conferência com o arquivo anual | 18 de 21 categorias batem exatamente; divergem passagens SIGEPA, telefonia e complementação do auxílio-moradia |
 | Suíte de testes | 80 testes passando, nenhum pulado |
+
+## Figuras e notebook (B4), 26/10/2026
+
+| Verificação | Resultado |
+|---|---|
+| Notebook | `notebooks/analise.ipynb` executa do início ao fim com `jupyter nbconvert --execute`, sem erros, em cerca de 40 s |
+| Cores | Azul e laranja da paleta de referência, validados por script para daltonismo (diferença ΔE 24,7, acima do mínimo de 8) |
+| Fonte tipográfica | DejaVu Sans, que vem com o matplotlib: a figura sai igual em qualquer máquina |
+| Revisão visual | Os 4 PNGs foram abertos e revisados. Corrigidos: rótulos de categoria cortados, rótulo sobre a linha e um texto com dois "R$" que o matplotlib desenhava como fórmula |
+| Somas das figuras | Testadas: as barras somam 100%, a curva vai de 0 a 100% e a soma mensal é igual ao total |
+| Suíte de testes | 93 testes passando, nenhum pulado |

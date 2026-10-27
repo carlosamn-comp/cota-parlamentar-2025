@@ -7,7 +7,7 @@ name = "ceap"
 version = "0.1.0"
 description = "Coleta e análise das despesas da cota parlamentar (CEAP) 2025 da Câmara dos Deputados"
 requires-python = ">=3.11"
-dependencies = ["requests>=2.32", "pandas>=2.2"]
+dependencies = ["requests>=2.32", "pandas>=2.2", "matplotlib>=3.8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

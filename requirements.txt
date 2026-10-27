@@ -1,7 +1,12 @@
 # Python 3.13 (testado com 3.13.5). Instalar com: pip install -r requirements.txt
 requests==2.34.2
 pandas==3.1.0
+matplotlib==3.11.2
 pytest==9.1.1
+
+# Executar o notebook do início ao fim (jupyter nbconvert --execute)
+nbconvert==7.17.2
+ipykernel==7.4.0
 
 # O próprio pacote do projeto (src/ceap), em modo editável
 -e .

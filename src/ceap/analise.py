@@ -18,6 +18,7 @@ from ceap.erros import ErroDados
 VALOR = "valor_liquido_centavos"
 UNIDADES_DA_FEDERACAO = 27
 PREFIXO_PASSAGEM_AEREA = "PASSAGEM AÉREA"
+SIGEPA = "PASSAGEM AÉREA - SIGEPA"  # passagens emitidas pelo sistema da própria Câmara
 # Regra fixada antes de olhar os dados: categoria com menos de 1% do total vai para "Outras".
 LIMITE_OUTRAS = 0.01
 MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
@@ -41,6 +42,10 @@ class Concentracao:
     def fornecedores_para(self, fracao_valor: float) -> int:
         """Quantos fornecedores, dos maiores para os menores, somam `fracao_valor` do total."""
         return int((self.acumulado < fracao_valor).sum()) + 1
+
+    def fracao_para(self, fracao_valor: float) -> float:
+        """A mesma conta, como fração do número de fornecedores."""
+        return self.fornecedores_para(fracao_valor) / self.fornecedores
 
 
 def nome_curto(categoria: str) -> str:
@@ -90,6 +95,74 @@ def por_mes(despesas: pd.DataFrame) -> pd.DataFrame:
     tabela = soma.rename_axis("mes").reset_index(name="centavos")
     tabela["nome"] = [MESES[mes - 1] for mes in tabela["mes"]]
     return tabela
+
+
+@dataclass(frozen=True)
+class Estornos:
+    """Capítulo 1: os lançamentos negativos e o peso deles numa categoria."""
+
+    lancamentos: int
+    centavos: int  # soma dos negativos, portanto negativa
+    categoria: str
+    centavos_na_categoria: int
+    inflacao_sem_negativos: float  # quanto a categoria cresceria se só os positivos fossem somados
+
+    @property
+    def fracao_na_categoria(self) -> float:
+        return self.centavos_na_categoria / self.centavos
+
+
+def estornos(despesas: pd.DataFrame, categoria: str) -> Estornos:
+    """Mede o que se perderia ao somar só os valores positivos (a razão de manter os negativos)."""
+    negativos = despesas[despesas[VALOR] < 0]
+    na_categoria = int(negativos.loc[negativos["categoria"] == categoria, VALOR].sum())
+    liquido_da_categoria = int(despesas.loc[despesas["categoria"] == categoria, VALOR].sum())
+    return Estornos(
+        lancamentos=len(negativos),
+        centavos=int(negativos[VALOR].sum()),
+        categoria=categoria,
+        centavos_na_categoria=na_categoria,
+        inflacao_sem_negativos=-na_categoria / liquido_da_categoria,
+    )
+
+
+@dataclass(frozen=True)
+class MenorMes:
+    """Capítulo 4: o mês de menor valor, comparado com a média dos outros 11."""
+
+    meses: pd.DataFrame  # saída de `por_mes`
+    mes: int
+    variacao_por_categoria: pd.Series  # centavos no mês − média dos outros, da maior queda à menor
+    deputados_por_mes: pd.Series  # deputados com alguma despesa em cada mês
+
+    @property
+    def nome(self) -> str:
+        return MESES_EXTENSO[self.mes - 1]
+
+    @property
+    def centavos(self) -> int:
+        return int(self.meses.loc[self.meses["mes"] == self.mes, "centavos"].iloc[0])
+
+    @property
+    def outros(self) -> pd.Series:
+        return self.meses.loc[self.meses["mes"] != self.mes, "centavos"]
+
+    @property
+    def queda(self) -> float:
+        """Quanto o mês fica abaixo da média dos outros, como fração dessa média."""
+        return 1 - self.centavos / self.outros.mean()
+
+
+def menor_mes(despesas: pd.DataFrame) -> MenorMes:
+    """Acha o mês de menor valor e mostra de quais categorias veio a diferença."""
+    meses = por_mes(despesas)
+    mes = int(meses.loc[meses["centavos"].idxmin(), "mes"])
+    por_categoria = despesas.pivot_table(
+        index="categoria", columns="mes", values=VALOR, aggfunc="sum", fill_value=0
+    ).reindex(columns=range(1, 13), fill_value=0)
+    variacao = (por_categoria[mes] - por_categoria.drop(columns=mes).mean(axis=1)).sort_values()
+    deputados = despesas.groupby("mes")["id_deputado"].nunique().reindex(range(1, 13), fill_value=0)
+    return MenorMes(meses, mes, variacao, deputados)
 
 
 def concentracao(despesas: pd.DataFrame) -> Concentracao:
@@ -157,6 +230,10 @@ class FornecedoresDaCategoria:
     fornecedores_de_um_so_deputado: int
     fracao_valor_de_um_so_deputado: float  # parte do valor que vai a esses fornecedores
 
+    @property
+    def fracao_fornecedores_de_um_so_deputado(self) -> float:
+        return self.fornecedores_de_um_so_deputado / self.fornecedores
+
 
 def fornecedores_da_categoria(
     despesas: pd.DataFrame, categoria: str, quantidade: int = 5
@@ -188,9 +265,35 @@ def fornecedores_da_categoria(
     )
 
 
-def por_deputado_mes(despesas: pd.DataFrame) -> pd.Series:
-    """Valor de cada deputado em cada mês em que ele teve alguma despesa."""
-    return despesas.groupby(["id_deputado", "mes"])[VALOR].sum()
+@dataclass(frozen=True)
+class RetratoFornecedores:
+    """Capítulo 5: a concentração do valor em três recortes e os fornecedores da maior categoria."""
+
+    todas: Concentracao
+    sem_aereas: Concentracao
+    pela_raiz: Concentracao  # filiais juntas pela raiz do CNPJ
+    maiores: pd.DataFrame  # `maiores_fornecedores` + fracao_em_passagens_aereas de cada um
+    maior_categoria: str
+    na_maior_categoria: FornecedoresDaCategoria
+
+
+def retrato_fornecedores(despesas: pd.DataFrame, quantidade: int = 5) -> RetratoFornecedores:
+    """Reúne as contas do capítulo 5, para o notebook só formatar e explicar."""
+    aerea = eh_passagem_aerea(despesas)
+    maiores = maiores_fornecedores(despesas, quantidade)
+    em_aereas = despesas[aerea].groupby("fornecedor_id")[VALOR].sum()
+    maiores["fracao_em_passagens_aereas"] = (
+        em_aereas.reindex(maiores["fornecedor_id"], fill_value=0).to_numpy() / maiores["centavos"]
+    )
+    maior_categoria = str(despesas.groupby("categoria")[VALOR].sum().idxmax())
+    return RetratoFornecedores(
+        todas=concentracao(despesas),
+        sem_aereas=concentracao(despesas[~aerea]),
+        pela_raiz=concentracao(pela_raiz_do_cnpj(despesas)),
+        maiores=maiores,
+        maior_categoria=maior_categoria,
+        na_maior_categoria=fornecedores_da_categoria(despesas, maior_categoria),
+    )
 
 
 @dataclass(frozen=True)

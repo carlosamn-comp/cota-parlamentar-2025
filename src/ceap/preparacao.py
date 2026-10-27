@@ -48,6 +48,7 @@ class RelatorioPreparacao:
     soma_bruta_centavos: int
     linhas_identicas_mantidas: int
     soma_linhas_identicas_centavos: int
+    categorias_das_linhas_identicas: tuple[str, ...]
     registros_finais: int
     soma_final_centavos: int
     glosa_ausente: int
@@ -114,8 +115,12 @@ def ler_snapshot(pasta_raw: Path, ano: int = 2025) -> Snapshot:
 
 
 def preparar(pasta_raw: Path, ano: int = 2025) -> tuple[pd.DataFrame, RelatorioPreparacao]:
-    """Executa todas as etapas e devolve o dataset de análise com o relatório."""
-    snapshot = ler_snapshot(pasta_raw, ano)
+    """Lê o snapshot, executa todas as etapas e devolve o dataset de análise com o relatório."""
+    return preparar_snapshot(ler_snapshot(pasta_raw, ano), ano)
+
+
+def preparar_snapshot(snapshot: Snapshot, ano: int = 2025) -> tuple[pd.DataFrame, RelatorioPreparacao]:
+    """Como `preparar`, para quem já leu o snapshot (o notebook usa também o manifesto e a lista)."""
     bruto = converter(snapshot.despesas, ano)
     # Linhas idênticas em todos os campos da API NÃO são removidas: no arquivo anual, as
     # mesmas linhas de 2025 diferem no passageiro ou no trecho, campos que a API não traz.
@@ -139,6 +144,7 @@ def preparar(pasta_raw: Path, ano: int = 2025) -> tuple[pd.DataFrame, RelatorioP
         soma_bruta_centavos=soma_bruta,
         linhas_identicas_mantidas=int(identica.sum()),
         soma_linhas_identicas_centavos=int(bruto.loc[identica, "valorLiquido"].sum()),
+        categorias_das_linhas_identicas=tuple(sorted(bruto.loc[identica, "tipoDespesa"].unique())),
         registros_finais=len(final),
         soma_final_centavos=soma_final,
         glosa_ausente=int((~com_glosa).sum()),

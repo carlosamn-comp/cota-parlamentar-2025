@@ -14,6 +14,7 @@ def test_linha_identica_e_mantida_e_contada(tmp_path):
     despesas, relatorio = preparar(tmp_path)
     assert len(despesas) == 3
     assert (relatorio.linhas_identicas_mantidas, relatorio.soma_linhas_identicas_centavos) == (1, 10050)
+    assert relatorio.categorias_das_linhas_identicas == ("COMBUSTÍVEIS E LUBRIFICANTES.",)
     assert relatorio.soma_final_centavos == relatorio.soma_bruta_centavos == 20800
 
 

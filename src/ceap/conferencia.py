@@ -85,6 +85,61 @@ def conferir(api: pd.DataFrame, arquivo: pd.DataFrame, por: list[str]) -> pd.Dat
     return tabela.reset_index()
 
 
+@dataclass(frozen=True)
+class Confiabilidade:
+    """Capítulo 2: as duas fontes por categoria e, onde ambas têm dados e divergem, mês a mês."""
+
+    por_categoria: pd.DataFrame  # saída de `conferir` por categoria
+    por_mes: dict[str, pd.DataFrame]  # categoria → saída de `conferir` por mês
+
+    @property
+    def categorias_que_conferem(self) -> int:
+        return int(self.por_categoria["confere"].sum())
+
+    @property
+    def divergentes(self) -> list[str]:
+        return list(self.por_categoria.loc[~self.por_categoria["confere"], "categoria"])
+
+    @property
+    def so_no_arquivo(self) -> pd.Series:
+        """Categoria → centavos no arquivo, para as categorias que a API não tem."""
+        tabela = self.por_categoria[self.por_categoria["linhas_api"] == 0]
+        return tabela.set_index("categoria")["centavos_arquivo"]
+
+    def valores(self, categoria: str) -> tuple[int, int]:
+        """Centavos da categoria na API e no arquivo."""
+        linha = self.por_categoria.set_index("categoria").loc[categoria]
+        return int(linha["centavos_api"]), int(linha["centavos_arquivo"])
+
+    def so_na_api_desde(self, categoria: str, mes: int) -> tuple[int, float]:
+        """Quanto da categoria, de `mes` em diante, a API tem a mais que o arquivo.
+
+        Devolve os centavos e a fração do valor da categoria na API no ano inteiro.
+        """
+        mensal = self.por_mes[categoria]
+        periodo = mensal[mensal["mes"] >= mes]
+        diferenca = int(periodo["centavos_api"].sum() - periodo["centavos_arquivo"].sum())
+        return diferenca, diferenca / int(mensal["centavos_api"].sum())
+
+    def meses_divergentes(self, categoria: str) -> int:
+        return int((~self.por_mes[categoria]["confere"]).sum())
+
+
+def confiabilidade(api: pd.DataFrame, arquivo: pd.DataFrame) -> Confiabilidade:
+    """Confere as fontes por categoria e abre mês a mês as que as duas têm, mas divergem.
+
+    Uma categoria que só uma fonte tem não precisa da abertura mensal: a diferença é ela inteira.
+    """
+    por_categoria = conferir(api, arquivo, ["categoria"])
+    nas_duas = (por_categoria["linhas_api"] > 0) & (por_categoria["linhas_arquivo"] > 0)
+    abrir = por_categoria.loc[nas_duas & ~por_categoria["confere"], "categoria"]
+    por_mes = {
+        categoria: conferir(api[api["categoria"] == categoria], arquivo[arquivo["categoria"] == categoria], ["mes"])
+        for categoria in abrir
+    }
+    return Confiabilidade(por_categoria, por_mes)
+
+
 def partido_nas_fontes(deputados: list[dict[str, Any]], arquivo: pd.DataFrame) -> PartidoNasFontes:
     """Mostra se o partido do arquivo anual é o da data da despesa ou o atual.
 

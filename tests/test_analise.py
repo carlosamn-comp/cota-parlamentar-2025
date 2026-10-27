@@ -10,6 +10,7 @@ import pytest
 from ceap import figuras
 from ceap.analise import (
     concentracao,
+    estornos,
     formatar_inteiro,
     formatar_numero,
     formatar_percentual,
@@ -19,12 +20,13 @@ from ceap.analise import (
     juntar_em_frase,
     ler_tetos,
     maiores_fornecedores,
+    menor_mes,
     pela_raiz_do_cnpj,
     nome_curto,
     nome_em_frase,
     por_categoria,
-    por_deputado_mes,
     por_mes,
+    retrato_fornecedores,
     uso_do_teto,
 )
 from ceap.erros import ErroDados
@@ -115,11 +117,40 @@ def test_fornecedores_da_categoria_medem_dependencia_de_cada_deputado():
         fornecedores_da_categoria(dados, "Z")
 
 
-def test_valor_por_deputado_mes_conta_so_meses_com_despesa():
-    serie = por_deputado_mes(EXEMPLO)
-    assert serie.loc[(1, 2)] == 400
-    assert len(serie) == 5  # (1, jan), (1, fev), (1, mar), (2, fev), (2, mar)
-    assert serie.sum() == EXEMPLO["valor_liquido_centavos"].sum()
+def test_estornos_medem_quanto_a_categoria_inflaria_sem_os_negativos():
+    dados = despesas(("A", 1, "f", 1, 1000), ("A", 2, "f", 1, -200), ("B", 1, "g", 2, -50), ("B", 1, "g", 2, 500))
+    resultado = estornos(dados, "A")
+    assert (resultado.lancamentos, resultado.centavos, resultado.centavos_na_categoria) == (2, -250, -200)
+    assert resultado.fracao_na_categoria == pytest.approx(0.8)
+    assert resultado.inflacao_sem_negativos == pytest.approx(200 / 800)  # 1.000 contra 800 líquidos
+
+
+def test_menor_mes_compara_com_a_media_dos_outros_e_abre_por_categoria():
+    linhas = [("A", mes, "f", 1, 100) for mes in range(1, 13)] + [("B", mes, "g", 2, 50) for mes in range(2, 13)]
+    resultado = menor_mes(despesas(*linhas))
+    assert (resultado.mes, resultado.nome, resultado.centavos) == (1, "janeiro", 100)
+    assert resultado.queda == pytest.approx(1 - 100 / 150)
+    assert resultado.variacao_por_categoria.index[0] == "B"  # a queda vem de B, que falta em janeiro
+    assert resultado.variacao_por_categoria["A"] == 0
+    assert (resultado.deputados_por_mes[1], resultado.deputados_por_mes[2]) == (1, 2)
+
+
+def test_retrato_dos_fornecedores_junta_os_recortes_do_capitulo():
+    linhas = [
+        ("PASSAGEM AÉREA - SIGEPA", 1, "11222333000144", 1, 900),
+        ("DIVULGAÇÃO", 1, "11222333000225", 1, 100),  # filial do mesmo grupo, fora das passagens
+        ("DIVULGAÇÃO", 1, "99888777000166", 2, 1000),
+    ]
+    dados = despesas(*linhas).assign(fornecedor_tipo="PJ", fornecedor_nome=lambda d: d["fornecedor_id"])
+    retrato = retrato_fornecedores(dados, quantidade=2)
+    assert (retrato.todas.fornecedores, retrato.sem_aereas.fornecedores, retrato.pela_raiz.fornecedores) == (3, 2, 2)
+    assert retrato.maior_categoria == "DIVULGAÇÃO"
+    assert retrato.na_maior_categoria.centavos == 1100
+    assert retrato.maiores.set_index("fornecedor_id")["fracao_em_passagens_aereas"].to_dict() == {
+        "99888777000166": 0.0,
+        "11222333000144": 1.0,
+    }
+    assert retrato.todas.fracao_para(0.5) == pytest.approx(1 / 3)
 
 
 def escrever_tetos(pasta, linhas):

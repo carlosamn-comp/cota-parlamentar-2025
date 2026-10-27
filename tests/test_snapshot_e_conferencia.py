@@ -7,7 +7,13 @@ import pytest
 from servidor_falso import zip_csv
 from snapshot_falso import gravar_snapshot, registro
 
-from ceap.conferencia import carregar_arquivo_anual, conferir, ler_arquivo_anual, partido_nas_fontes
+from ceap.conferencia import (
+    carregar_arquivo_anual,
+    confiabilidade,
+    conferir,
+    ler_arquivo_anual,
+    partido_nas_fontes,
+)
 from ceap.erros import ErroDados
 from ceap.preparacao import ler_snapshot
 
@@ -102,3 +108,20 @@ def test_partido_constante_no_arquivo_para_quem_trocou_na_lista():
     assert (resultado.deputados_na_lista, resultado.trocaram_na_lista) == (3, 1)
     assert (resultado.deputados_no_arquivo, resultado.variam_no_arquivo) == (2, 1)
     assert resultado.trocaram_e_estao_no_arquivo == 1
+
+
+def test_confiabilidade_abre_mes_a_mes_so_o_que_as_duas_fontes_tem_e_diverge():
+    api = pd.DataFrame(
+        {"categoria": ["A", "S", "S", "S"], "mes": [1, 1, 8, 9], "valor_liquido_centavos": [10, 100, 300, 100]}
+    )
+    arquivo = pd.DataFrame(
+        {"categoria": ["A", "S", "M"], "mes": [1, 1, 3], "valor_liquido_centavos": [10, 100, -40]}
+    )
+    resultado = confiabilidade(api, arquivo)
+    assert resultado.categorias_que_conferem == 1
+    assert resultado.divergentes == ["M", "S"]
+    assert list(resultado.por_mes) == ["S"]  # M só existe no arquivo: não precisa abrir por mês
+    assert resultado.so_no_arquivo.to_dict() == {"M": -40}
+    assert resultado.valores("S") == (500, 100)
+    assert resultado.so_na_api_desde("S", 8) == (400, pytest.approx(400 / 500))
+    assert resultado.meses_divergentes("S") == 2

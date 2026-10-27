@@ -83,7 +83,7 @@ Código: `ceap.preparacao` e `ceap.conferencia`. Os números abaixo vêm do snap
 
 | Verificação | Resultado |
 |---|---|
-| Notebook | `notebooks/analise.ipynb` executa do início ao fim com `jupyter nbconvert --execute`, sem erros, em cerca de 40 s |
+| Notebook | `notebooks/analise.ipynb` executa do início ao fim com `jupyter nbconvert --execute`, sem erros |
 | Cores | Azul e laranja da paleta de referência, validados por script para daltonismo (diferença ΔE 24,7, acima do mínimo de 8) |
 | Fonte tipográfica | DejaVu Sans, que vem com o matplotlib: a figura sai igual em qualquer máquina |
 | Revisão visual | Os 4 PNGs foram abertos e revisados. Corrigidos: rótulos de categoria cortados, rótulo sobre a linha e um texto com dois "R$" que o matplotlib desenhava como fórmula |
@@ -105,11 +105,18 @@ Cada hipótese foi conferida nos dados **antes** de virar texto. Duas mudaram a 
 
 O texto dos achados e os títulos das figuras são gerados por código a partir do snapshot.
 
+## B6 e B8: absorvidos por outros blocos
+
+O cronograma inicial tinha 9 blocos. Quando revisei o cronograma, em 26/10/2026, juntei dois deles a outros, para ganhar tempo sem pular nenhuma etapa:
+
+- **B6 (storytelling, contexto e revisão visual)** entrou no B4, que já montou o notebook em formato de relatório e revisou as figuras, e no B5, que trocou os títulos por conclusões.
+- **B8 (ensaio da entrega)** virou a skill `/ensaio-entrega`, criada e executada no B7.
+
 ## Documentação e ferramentas (B7), 26/10/2026
 
-- **README e matriz de requisitos:** os 46 itens do desafio estão ligados à evidência em `docs/requisitos.md`. 40 já estão atendidos; os outros 6 dependem da entrega.
+- **README e matriz de requisitos:** os 46 itens do desafio estão ligados à evidência em `docs/requisitos.md`. Naquele momento, 40 estavam atendidos e 6 dependiam da entrega; a situação atual está na própria matriz.
 - **Ferramentas do Claude Code que pedi para criar (`.claude/`):**
   - Um hook que bloqueia edição manual de `data/raw` e `data/externo`, cujos hashes estão no manifesto. Foi testado ao vivo: a tentativa de criar um arquivo em `data/raw` foi bloqueada.
   - A skill `/ensaio-entrega`, que clona o último commit, instala o `requirements.txt` num ambiente novo, roda os testes e executa o notebook do zero.
 - **Ensaio da entrega (26/10/2026, commit `00ecdcd`):** 6 de 6 verificações passaram. O repositório está limpo e sem material proibido, os entregáveis estão presentes, a instalação funciona num ambiente novo com Python 3.13.5, os 95 testes passam sem nenhum pulado e o notebook executa do zero sem erros.
-- **Como o notebook foi escrito:** durante o desenvolvimento, as células foram montadas por um script auxiliar, que ficou fora do repositório. O notebook entregue é o arquivo comum do Jupyter, editável à mão. O notebook executa sem erros em cerca de 60 s, e a suíte tem 95 testes passando, nenhum pulado.
+- **Como o notebook foi escrito:** durante o desenvolvimento, as células foram montadas por um script auxiliar, que ficou fora do repositório. O notebook entregue é o arquivo comum do Jupyter, editável à mão. Ele executa sem erros em cerca de 50 s (2 execuções medidas em 27/10/2026, de 47 s e 50 s), e a suíte tem 95 testes passando, nenhum pulado.

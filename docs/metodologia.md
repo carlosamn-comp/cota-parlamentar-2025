@@ -13,7 +13,7 @@ Cada decisão, com o motivo e a evidência que a sustenta. Como cheguei às prin
 | Reprodução | Snapshot bruto versionado em `data/raw`, com manifesto e hashes; coleta nova só por comando explícito | Os números do notebook não mudam quando a fonte é atualizada |
 | Métrica | `valorLiquido`, mantendo os valores negativos | `valorLiquido = valorDocumento − valorGlosa` vale em 226.397 dos 226.672 lançamentos com glosa informada; os negativos parecem estornos, e apagá-los inflaria o total |
 | Dinheiro | Leitura do JSON com `Decimal` e soma em centavos inteiros; valor com mais de 2 casas interrompe | `int(x * 100)` sobre float errou 18 de 543 valores da amostra |
-| Base temporal | Ano e mês de referência (`ano`, `mes`), não a data do documento | É o filtro da API; 9 de 181 lançamentos da amostra tinham data de documento em outro mês |
+| Base temporal | Ano e mês de referência (`ano`, `mes`), não a data do documento | É o filtro da API; no snapshot completo, 17.140 dos 226.673 lançamentos têm a data do documento em outro mês |
 | Linhas repetidas | Nenhuma linha é removida. As 232 linhas idênticas a outra são mantidas e contadas | Na API, bilhetes para passageiros ou trechos diferentes podem ficar idênticos, porque esses campos só existem no arquivo anual; lá, as linhas equivalentes são todas distintas. `codDocumento` também não é chave: muitos bilhetes compartilham o mesmo código |
 | Dados pessoais | CPF de fornecedor pessoa física vira um apelido estável (`PF-n`), e o nome vira "Pessoa física" | A análise precisa agrupar por fornecedor, mas não precisa saber quem é a pessoa |
 | Dimensões | UF sim; partido não | A UF não muda durante o mandato. O partido muda (186 deputados trocaram de partido na legislatura) e a lista não informa a data da troca |

@@ -3,6 +3,9 @@
 Fluxo: lista os deputados em exercício no ano, confere essa lista contra o arquivo anual
 oficial, coleta as despesas de cada deputado (com retomada após falha) e grava um snapshot
 com manifesto. Qualquer divergência interrompe a coleta: nada incompleto vira snapshot.
+
+Nada do snapshot anterior é tocado antes de a coleta nova terminar: a geração nova é
+montada e conferida numa pasta de trabalho e só então publicada, com o manifesto por último.
 """
 
 from __future__ import annotations
@@ -24,7 +27,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from ceap.cliente import API_CAMARA, ClienteCamara, Pagina, Params
-from ceap.erros import ColetaIncompleta, ErroContrato
+from ceap.erros import ColetaIncompleta, ErroContrato, RetomadaIncompativel
 
 ITENS_POR_PAGINA = 100  # a API reduz qualquer valor maior para 100, sem avisar
 URL_ARQUIVO_ANUAL = "https://www.camara.leg.br/cotas/Ano-{ano}.csv.zip"
@@ -135,6 +138,9 @@ def coletar(
     pasta_raw = pasta_dados / "raw"
     pasta_parcial = pasta_raw / "parcial" / str(ano)
     inicio = _agora()
+    if recomecar and pasta_parcial.exists():
+        shutil.rmtree(pasta_parcial)
+    _registrar_recorte(pasta_parcial, parametros)  # antes da rede: uma retomada errada falha logo
 
     ids, paginas_lista = listar_deputados(cliente, ano)
     log.info("%d deputados em exercício em %d", len(ids), ano)
@@ -145,10 +151,10 @@ def coletar(
         raise ColetaIncompleta("a tabela de tipos de despesa veio vazia")
 
     # Rede de segurança do filtro por ano: ninguém com despesa no arquivo oficial pode faltar.
+    # O arquivo fica em memória até a publicação: gravá-lo agora deixaria o snapshot
+    # anterior apontando para um hash que não existe mais, se a coleta falhasse depois.
     conteudo_zip = cliente_arquivos.baixar(parametros.arquivo_anual)
-    destino_zip = pasta_dados / "externo" / Path(partes.path).name
-    destino_zip.parent.mkdir(parents=True, exist_ok=True)
-    _gravar_atomico(destino_zip, conteudo_zip)
+    nome_zip = Path(partes.path).name
     ids_arquivo = ids_do_arquivo_anual(conteudo_zip)
     fora_da_lista = sorted(ids_arquivo - set(ids))
     if fora_da_lista:
@@ -157,9 +163,6 @@ def coletar(
             f"de {ano}: {fora_da_lista[:10]}"
         )
 
-    if recomecar and pasta_parcial.exists():
-        shutil.rmtree(pasta_parcial)
-    pasta_parcial.mkdir(parents=True, exist_ok=True)
     reaproveitados = 0
     for posicao, id_deputado in enumerate(ids, start=1):
         destino = pasta_parcial / f"deputado-{id_deputado}.jsonl"
@@ -182,14 +185,25 @@ def coletar(
         registros = sum(len(json.loads(linha["corpo"])["dados"]) for linha in linhas)
         por_deputado[str(id_deputado)] = {"registros": registros, "paginas": len(linhas)}
         partes_despesas.append(conteudo)
+    total_registros = sum(d["registros"] for d in por_deputado.values())
+    if total_registros == 0:
+        # Lista vazia com HTTP 200 é o jeito de a API "falhar" sem erro (docs/problemas.md, 1 e 3).
+        raise ColetaIncompleta(
+            f"a API não devolveu nenhuma despesa de {ano}, e o arquivo anual tem despesas de "
+            f"{len(ids_arquivo)} deputado(s); nada foi publicado"
+        )
+    # Despesa no arquivo e nenhuma na API não interrompe: as fontes têm divergências conhecidas
+    # (há deputados só com telefonia no arquivo). Fica registrado no manifesto para conferência.
+    vazios_na_api = sorted(i for i in ids_arquivo if por_deputado[str(i)]["registros"] == 0)
+    if vazios_na_api:
+        log.warning("%d deputado(s) com despesa no arquivo anual e nenhuma na API: %s",
+                    len(vazios_na_api), vazios_na_api[:10])
 
     arquivos = {
         f"deputados_{ano}.jsonl.gz": _gzip_deterministico(_jsonl(paginas_lista, {})),
         "tipos_despesa.jsonl.gz": _gzip_deterministico(_jsonl([pagina_tipos], {})),
         f"despesas_{ano}.jsonl.gz": _gzip_deterministico(b"".join(partes_despesas)),
     }
-    for nome, conteudo in arquivos.items():
-        _gravar_atomico(pasta_raw / nome, conteudo)
     manifesto = {
         "fonte": parametros.url_api,
         "parametros": {
@@ -202,24 +216,80 @@ def coletar(
         "coleta_fim_utc": _agora(),
         "deputados": len(ids),
         "deputados_com_despesa": sum(1 for d in por_deputado.values() if d["registros"]),
-        "registros": sum(d["registros"] for d in por_deputado.values()),
+        "registros": total_registros,
         "reaproveitados_de_coleta_interrompida": reaproveitados,
         "arquivo_anual": {
             "url": parametros.arquivo_anual,
             "sha256": _sha256(conteudo_zip),
             "deputados_com_despesa": len(ids_arquivo),
             "fora_da_lista": fora_da_lista,
+            "com_despesa_e_nenhuma_na_api": vazios_na_api,
         },
         "arquivos": {nome: _sha256(conteudo) for nome, conteudo in arquivos.items()},
         "por_deputado": por_deputado,
     }
-    _gravar_atomico(
-        pasta_raw / f"manifesto_{ano}.json",
-        json.dumps(manifesto, ensure_ascii=False, indent=2).encode("utf-8"),
+    _publicar(
+        pasta_parcial / "nova_geracao",
+        {
+            pasta_dados / "externo" / nome_zip: conteudo_zip,
+            **{pasta_raw / nome: conteudo for nome, conteudo in arquivos.items()},
+            pasta_raw / f"manifesto_{ano}.json": json.dumps(manifesto, ensure_ascii=False, indent=2).encode("utf-8"),
+        },
     )
     # A retomada só vale para uma coleta interrompida; depois do snapshot, recomeça do zero.
     shutil.rmtree(pasta_parcial)
     return manifesto
+
+
+def _registrar_recorte(pasta_parcial: Path, parametros: Parametros) -> None:
+    """Grava o recorte da coleta e recusa retomar uma coleta interrompida com outro recorte.
+
+    Os arquivos de cada deputado não dizem com que legislatura ou de que endereço vieram;
+    reaproveitá-los numa coleta com outro recorte misturaria fontes num snapshot cujo
+    manifesto declararia só a última.
+    """
+    recorte = {
+        "ano": parametros.ano,
+        "legislatura": parametros.legislatura,
+        "url_api": parametros.url_api,
+        "arquivo_anual": parametros.arquivo_anual,
+    }
+    registro = pasta_parcial / "recorte.json"
+    if registro.exists():
+        anterior = json.loads(registro.read_text(encoding="utf-8"))
+        if anterior != recorte:
+            raise RetomadaIncompativel(
+                f"a coleta interrompida em {pasta_parcial} usou outro recorte ({anterior}); "
+                "rode de novo com --recomecar"
+            )
+    elif any(pasta_parcial.glob("deputado-*.jsonl")):
+        raise RetomadaIncompativel(
+            f"há deputados salvos em {pasta_parcial} sem o registro do recorte; rode de novo com --recomecar"
+        )
+    _gravar_atomico(registro, json.dumps(recorte, ensure_ascii=False).encode("utf-8"))
+
+
+def _publicar(pasta_trabalho: Path, destinos: dict[Path, bytes]) -> None:
+    """Grava a geração nova numa pasta de trabalho, confere e só então substitui a anterior.
+
+    Uma falha antes deste ponto (rede, API, disco) deixa o snapshot anterior intacto. A troca
+    é feita arquivo por arquivo, com o manifesto por último: se o processo morrer no meio
+    dela, o manifesto antigo deixa de bater com os arquivos novos, e a leitura do snapshot
+    falha com erro de hash, em vez de usar dados misturados sem avisar.
+    """
+    if pasta_trabalho.exists():
+        shutil.rmtree(pasta_trabalho)
+    preparados: dict[Path, Path] = {}
+    for destino, conteudo in destinos.items():
+        temporario = pasta_trabalho / destino.parent.name / destino.name
+        _gravar_atomico(temporario, conteudo)
+        if _sha256(temporario.read_bytes()) != _sha256(conteudo):
+            raise ColetaIncompleta(f"a cópia de trabalho de {destino.name} não confere com o que foi coletado")
+        preparados[destino] = temporario
+    for destino, temporario in preparados.items():  # dict mantém a ordem: o manifesto vem por último
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(temporario, destino)
+    shutil.rmtree(pasta_trabalho)
 
 
 def _jsonl(paginas: list[Pagina], extra: dict[str, Any]) -> bytes:

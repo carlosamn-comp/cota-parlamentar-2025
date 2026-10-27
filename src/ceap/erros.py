@@ -31,5 +31,9 @@ class ColetaIncompleta(ErroColeta):
     """Os dados recebidos não fecham com o que a fonte anuncia."""
 
 
+class RetomadaIncompativel(ErroColeta):
+    """Há uma coleta interrompida com outro recorte (ano, legislatura ou endereço)."""
+
+
 class ErroDados(Exception):
     """Os dados não passam numa conferência: snapshot, arquivo anual, referência ou valor."""

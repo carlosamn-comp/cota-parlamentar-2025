@@ -52,7 +52,7 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | D17 | Narrativa coerente | D | Cada capítulo responde a uma subpergunta | Seções 3 a 7 | 🔎 ver evidência |
 | D18 | Insights relevantes e criativos | D | Uso do teto anual por UF, com e sem passagens aéreas; curva com e sem passagens e pela raiz do CNPJ; divulgação por fornecedor e por deputado; API comparada com o arquivo anual | Achados 3, 4 e 5 | 🔎 ver evidência |
 | D19 | Visualizações informativas e bonitas | D | Padrão visual único, cores validadas para daltonismo | `reports/figures` | 🔎 ver evidência |
-| D20 | Comunicar os problemas | D | `docs/problemas.md` | 13 problemas com evidência | ✅ |
+| D20 | Comunicar os problemas | D | `docs/problemas.md` | 16 problemas com evidência | ✅ |
 | D21 | Documentar as soluções | D | `docs/problemas.md` | Coluna "solução" | ✅ |
 | D22 | Sugerir saídas para o que não foi resolvido | D | `docs/problemas.md` e seção 7 do notebook | Pedidos via Lei de Acesso à Informação: definição dos campos, divergências entre as fontes, cargos com adicional e trechos fora da cota | ✅ |
 

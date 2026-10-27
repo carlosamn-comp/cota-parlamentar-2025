@@ -45,7 +45,7 @@ Para coletar os dados de novo (cerca de 7 minutos), use outra pasta:
 python -m ceap coletar --pasta-dados data-nova
 ```
 
-**Atenção:** sem `--pasta-dados`, a coleta grava em `data/` e **sobrescreve** o snapshot versionado (`data/raw`) e o arquivo anual (`data/externo`). Como a Câmara atualiza a base todo dia, os números deixariam de bater com o notebook e com os documentos. A pasta `data-nova/` fica fora do Git.
+**Atenção:** sem `--pasta-dados`, a coleta grava em `data/` e **sobrescreve** o snapshot versionado (`data/raw`) e o arquivo anual (`data/externo`). Como a Câmara atualiza a base todo dia, os números deixariam de bater com o notebook e com os documentos. A pasta `data-nova/` fica fora do Git. Uma coleta que falha no meio não toca no snapshot anterior: a geração nova só é publicada no fim, já conferida.
 
 Para desenvolver, as verificações de estilo e de tipos ficam num extra que a entrega não instala:
 
@@ -82,7 +82,7 @@ Todas as decisões, com a evidência de cada uma: [`docs/metodologia.md`](docs/m
 
 ## Problemas encontrados
 
-A API devolve lista vazia sem erro quando falta `idLegislatura`, corta páginas acima de 100 itens sem avisar e diverge do arquivo anual em 3 categorias. São 13 problemas no total, cada um com evidência, impacto e solução: [`docs/problemas.md`](docs/problemas.md).
+A API devolve lista vazia sem erro quando falta `idLegislatura`, corta páginas acima de 100 itens sem avisar e diverge do arquivo anual em 3 categorias. São 16 problemas no total, cada um com evidência, impacto e solução: [`docs/problemas.md`](docs/problemas.md).
 
 ## Limitações
 

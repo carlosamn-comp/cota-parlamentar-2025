@@ -23,7 +23,7 @@ Snapshot de 26/10/2026: 226.673 lançamentos de 555 deputados, somando R$ 261,6 
 
 ## Como rodar
 
-Testado com Python 3.13.5, a versão indicada no `requirements.txt`. Nenhum comando pede entrada do usuário.
+Testado com Python 3.13.5 no Windows e, em contêineres Docker com Linux, com Python 3.13 e 3.11. Nenhum comando pede entrada do usuário.
 
 ```bash
 python -m venv .venv

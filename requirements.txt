@@ -1,4 +1,5 @@
-# Python 3.13 (testado com 3.13.5). Instalar com: pip install -r requirements.txt
+# Python 3.11 a 3.13 (testado com 3.13.5 no Windows e com 3.11 e 3.13 em Docker, Linux).
+# Instalar com: pip install -r requirements.txt
 requests==2.34.2
 pandas==3.1.0
 matplotlib==3.11.2

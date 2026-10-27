@@ -34,7 +34,7 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | ID | Requisito | Tipo | Onde é atendido | Evidência | Situação |
 |---|---|---|---|---|---|
 | D1 | Usar Git | D | Histórico de commits | Um commit por bloco de trabalho | ✅ |
-| D2 | Usar uma plataforma Git | O\* | GitHub | Repositório privado | ⏳ |
+| D2 | Usar uma plataforma Git | O\* | GitHub | Repositório privado `carlosamn-comp/cota-parlamentar-2025` | ✅ |
 | D3 | Comentários no código | D | `src/ceap` | Comentários explicam o porquê; docstrings nas funções públicas | ✅ |
 | D4 | Documentar os processos | D | `docs/metodologia.md` | Decisões com evidência | ✅ |
 | D5 | README bem estruturado | D | `README.md` | Resultados, como rodar, estrutura e links | ✅ |
@@ -61,8 +61,8 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | ID | Requisito | Tipo | Onde é atendido | Evidência | Situação |
 |---|---|---|---|---|---|
 | O1 | Prazo de 72 horas | O | Cronograma do projeto | Entrega antes do vencimento | ⏳ |
-| O2 | Repositório Git privado no GitHub | O | GitHub | Visibilidade "Private" | ⏳ |
-| O3 | Compartilhar com o usuário indicado | O | Configurações do repositório | Convite enviado | ⏳ |
+| O2 | Repositório Git privado no GitHub | O | GitHub | Visibilidade "Private"; sem acesso anônimo | ✅ |
+| O3 | Compartilhar com o usuário indicado | O | Configurações do repositório | Convite enviado a DesafioAleonAI em 27/10/2026 | ✅ |
 | O4 | Notebook Jupyter com os resultados | O | `notebooks/analise.ipynb` | Executado, com saídas; o ensaio executa de novo do zero | ✅ |
 | O5 | Documentação | O | `README.md` e `docs/` | 5 documentos | ✅ |
 | O6 | Requirements | O | `requirements.txt` | Versões fixadas; instalação limpa testada no ensaio | ✅ |
@@ -71,4 +71,4 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | O9 | O código não espera entrada do usuário | O | Comandos com valores padrão | `tests/test_cli.py` roda a coleta com a entrada fechada | ✅ |
 | O10 | Notificar a entrega por e-mail | O | E-mail do candidato | E-mail enviado | ⏳ |
 
-**Resumo:** 40 de 46 itens atendidos (2 da visão geral, 8 de extração, 4 de visualização, 22 diferenciais e 10 de entrega). Os 6 pendentes (D2, O1, O2, O3, O7 e O10) dependem da entrega em si.
+**Resumo:** 43 de 46 itens atendidos (são 2 da visão geral, 8 de extração, 4 de visualização, 22 diferenciais e 10 de entrega). Os 3 pendentes (O1, O7 e O10) dependem do envio do e-mail e da possível entrevista.

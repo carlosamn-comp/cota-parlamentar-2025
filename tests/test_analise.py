@@ -15,6 +15,7 @@ from ceap.analise import (
     formatar_percentual,
     formatar_reais,
     fornecedores_com_mais_de_um_nome,
+    juntar_em_frase,
     maiores_fornecedores,
     nome_curto,
     nome_em_frase,
@@ -106,6 +107,13 @@ def test_formata_percentual_e_inteiro_no_padrao_brasileiro():
     assert formatar_inteiro(226673) == "226.673"
     assert formatar_numero(2.098, 1) == "2,1"
     assert nome_em_frase("Passagem aérea - SIGEPA") == "passagem aérea - SIGEPA"
+
+
+@pytest.mark.parametrize(
+    "itens, esperado", [([], ""), (["a"], "a"), (["a", "b"], "a e b"), (["a", "b", "c"], "a, b e c")]
+)
+def test_junta_lista_em_frase_com_e_antes_do_ultimo(itens, esperado):
+    assert juntar_em_frase(itens) == esperado
 
 
 def test_nome_curto_mantem_siglas_e_corrige_a_virgula():

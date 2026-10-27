@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import zipfile
+from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
@@ -15,7 +16,18 @@ import pandas as pd
 from ceap.erros import ErroDados
 from ceap.preparacao import centavos_exatos
 
-COLUNAS_ARQUIVO = ("ideCadastro", "txtDescricao", "numAno", "numMes", "vlrLiquido")
+COLUNAS_ARQUIVO = ("ideCadastro", "sgPartido", "txtDescricao", "numAno", "numMes", "vlrLiquido")
+
+
+@dataclass(frozen=True)
+class PartidoNasFontes:
+    """O partido segundo a lista de deputados da API e segundo o arquivo anual."""
+
+    deputados_na_lista: int
+    trocaram_na_lista: int  # deputados com mais de um partido na lista de 2025 da API
+    deputados_no_arquivo: int
+    variam_no_arquivo: int  # deputados com mais de um partido nas suas linhas do arquivo anual
+    trocaram_e_estao_no_arquivo: int  # dos que trocaram, quantos têm despesa no arquivo anual
 
 
 def carregar_arquivo_anual(pasta_dados: Path, manifesto: dict[str, Any]) -> pd.DataFrame:
@@ -47,6 +59,7 @@ def ler_arquivo_anual(conteudo_zip: bytes, ano: int) -> pd.DataFrame:
     return pd.DataFrame(
         {
             "id_deputado": do_deputado["ideCadastro"].astype("int64"),
+            "partido": do_deputado["sgPartido"].str.strip(),
             "categoria": do_deputado["txtDescricao"],
             "mes": do_deputado["numMes"].astype("int64"),
             "valor_liquido_centavos": do_deputado["vlrLiquido"].map(_centavos_do_texto).astype("int64"),
@@ -70,6 +83,26 @@ def conferir(api: pd.DataFrame, arquivo: pd.DataFrame, por: list[str]) -> pd.Dat
     tabela["diferenca_centavos"] = tabela["centavos_api"] - tabela["centavos_arquivo"]
     tabela["confere"] = (tabela["diferenca_linhas"] == 0) & (tabela["diferenca_centavos"] == 0)
     return tabela.reset_index()
+
+
+def partido_nas_fontes(deputados: list[dict[str, Any]], arquivo: pd.DataFrame) -> PartidoNasFontes:
+    """Mostra se o partido do arquivo anual é o da data da despesa ou o atual.
+
+    A lista da API repete o deputado a cada troca de partido, mas sem a data da troca. Se o
+    arquivo anual guardasse o partido da data da despesa, quem trocou de partido durante o
+    ano teria mais de um partido nas suas linhas. Se todos têm um só, o arquivo traz o
+    partido atual, e nenhuma das fontes permite atribuir uma despesa ao partido certo.
+    """
+    na_lista = pd.DataFrame(deputados).groupby("id")["siglaPartido"].nunique()
+    no_arquivo = arquivo.groupby("id_deputado")["partido"].nunique()
+    trocaram = na_lista[na_lista > 1].index
+    return PartidoNasFontes(
+        deputados_na_lista=len(na_lista),
+        trocaram_na_lista=len(trocaram),
+        deputados_no_arquivo=len(no_arquivo),
+        variam_no_arquivo=int((no_arquivo > 1).sum()),
+        trocaram_e_estao_no_arquivo=int(trocaram.isin(no_arquivo.index).sum()),
+    )
 
 
 def _centavos_do_texto(texto: str) -> int:

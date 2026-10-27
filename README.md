@@ -76,7 +76,7 @@ A API devolve lista vazia sem erro quando falta `idLegislatura`, corta páginas 
 
 - A Câmara não publica a definição oficial dos campos de valor; a interpretação usada é uma hipótese documentada.
 - A análise descreve o uso da cota; não indica irregularidade nem explica causas.
-- Não há análise por partido: o partido muda durante o mandato e a API não informa a data da troca.
+- Não há análise por partido: o partido muda durante o mandato, a API não informa a data da troca e o arquivo anual traz só o partido atual.
 
 ## Estrutura
 

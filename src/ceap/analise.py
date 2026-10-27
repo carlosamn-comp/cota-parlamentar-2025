@@ -6,6 +6,7 @@ Tudo em centavos inteiros. A conversão para reais acontece só na formatação.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import numpy as np
@@ -51,6 +52,14 @@ def nome_curto(categoria: str) -> str:
 def nome_em_frase(nome: str) -> str:
     """Nome para o meio de uma frase: só a primeira letra muda, e as siglas ficam."""
     return nome[:1].lower() + nome[1:]
+
+
+def juntar_em_frase(itens: Iterable[str]) -> str:
+    """Lista para o meio de uma frase: "a", "a e b", "a, b e c"."""
+    lista = list(itens)
+    if len(lista) <= 1:
+        return "".join(lista)
+    return ", ".join(lista[:-1]) + " e " + lista[-1]
 
 
 def eh_passagem_aerea(despesas: pd.DataFrame) -> pd.Series:

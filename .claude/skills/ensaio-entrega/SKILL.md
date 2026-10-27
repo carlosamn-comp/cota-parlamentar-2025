@@ -21,11 +21,12 @@ Leva de 3 a 6 minutos (a instalação das dependências é a parte lenta) e prec
 | # | Verificação | Passa quando |
 |---|---|---|
 | 1 | Repositório local | `git status` sem alterações pendentes |
-| 2 | Conteúdo proibido | Nenhum PDF nem material de planejamento no repositório |
-| 3 | Entregáveis mínimos | Notebook com saídas, `requirements.txt`, README e `docs/` presentes |
-| 4 | Instalação limpa | `pip install -r requirements.txt` funciona num ambiente novo |
-| 5 | Testes | `pytest` sem nenhum teste falhado, com erro, pulado ou marcado como falha esperada |
-| 6 | Notebook | Executa do início ao fim com `nbconvert`, sem célula com erro |
+| 2 | Enviado ao GitHub | Nenhum commit local à frente do remoto (`origin/main`). O ensaio clona o commit local; sem esta verificação, não perceberia um push esquecido |
+| 3 | Conteúdo proibido | Nenhum PDF nem material de planejamento no repositório |
+| 4 | Entregáveis mínimos | Notebook com saídas, `requirements.txt`, README e `docs/` presentes |
+| 5 | Instalação limpa | `pip install -r requirements.txt` funciona num ambiente novo |
+| 6 | Testes | `pytest` sem nenhum teste falhado, com erro, pulado ou marcado como falha esperada |
+| 7 | Notebook | Executa do início ao fim com `nbconvert`, sem célula com erro |
 
 ## Depois de rodar
 

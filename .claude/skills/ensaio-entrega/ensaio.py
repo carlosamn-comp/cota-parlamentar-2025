@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[3]
 # Nada disto pode ir para o repositório da entrega.
 PROIBIDOS = ("referencias-skill", "avaliacao-fonte", "PROMPT-PLANO", "Desafio Tecnico", "Desafio-Tecnico")
+TOTAL_VERIFICACOES = 7
 OBRIGATORIOS = ("README.md", "requirements.txt", "notebooks/analise.ipynb", "docs/metodologia.md",
                 "docs/problemas.md", "docs/processo-e-ia.md", "docs/requisitos.md")
 
@@ -61,6 +63,24 @@ def main() -> int:
             pendentes = rodar(["git", "status", "--porcelain"], RAIZ).stdout.strip()
             assert not pendentes, f"alterações não commitadas: {pendentes.splitlines()[:5]}"
             return "sem alterações pendentes"
+
+        def enviado_ao_remoto() -> str:
+            # O ensaio clona o commit local; sem esta verificação, um push esquecido passaria.
+            upstream = subprocess.run(["git", "rev-parse", "--abbrev-ref", "@{upstream}"], cwd=RAIZ,
+                                      capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            assert upstream.returncode == 0, "a branch atual não tem remoto configurado (git push -u)"
+            remoto = upstream.stdout.strip()
+            # Atualiza a referência do remoto sem pedir senha; sem rede, usa a última conhecida.
+            try:
+                atualizado = subprocess.run(
+                    ["git", "fetch", "--quiet", remoto.split("/", 1)[0]], cwd=RAIZ, capture_output=True,
+                    stdin=subprocess.DEVNULL, timeout=60, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+                ).returncode == 0
+            except subprocess.TimeoutExpired:
+                atualizado = False
+            a_frente = int(rodar(["git", "rev-list", "--count", f"{remoto}..HEAD"], RAIZ).stdout)
+            assert a_frente == 0, f"{a_frente} commit(s) ainda não enviado(s) a {remoto}: falta o push"
+            return f"último commit já está em {remoto}" + ("" if atualizado else " (sem rede: referência local)")
 
         def conteudo_permitido() -> str:
             arquivos = rodar(["git", "ls-files"], RAIZ).stdout.splitlines()
@@ -110,10 +130,11 @@ def main() -> int:
             return "executado do início ao fim, sem erros"
 
         verificar("1. Repositório local", repositorio_limpo)
-        verificar("2. Conteúdo proibido", conteudo_permitido)
-        if verificar("3. Entregáveis mínimos", entregaveis) and verificar("4. Instalação limpa", instalacao):
-            verificar("5. Testes", testes)
-            verificar("6. Notebook", notebook)
+        verificar("2. Enviado ao GitHub", enviado_ao_remoto)
+        verificar("3. Conteúdo proibido", conteudo_permitido)
+        if verificar("4. Entregáveis mínimos", entregaveis) and verificar("5. Instalação limpa", instalacao):
+            verificar("6. Testes", testes)
+            verificar("7. Notebook", notebook)
     finally:
         if manter:
             print(f"Pasta temporária mantida em: {temporaria}")
@@ -123,8 +144,9 @@ def main() -> int:
     print("\nVerificação                 Resultado  Detalhe")
     for nome, passou, detalhe in resultados:
         print(f"{nome:<27} {'PASSOU' if passou else 'FALHOU':<10} {detalhe}")
-    passaram = all(passou for _, passou, _ in resultados) and len(resultados) == 6
-    print(f"\n{'ENSAIO OK' if passaram else 'ENSAIO COM FALHAS'}: {sum(p for _, p, _ in resultados)}/6 verificações passaram")
+    passaram = all(passou for _, passou, _ in resultados) and len(resultados) == TOTAL_VERIFICACOES
+    print(f"\n{'ENSAIO OK' if passaram else 'ENSAIO COM FALHAS'}: "
+          f"{sum(p for _, p, _ in resultados)}/{TOTAL_VERIFICACOES} verificações passaram")
     return 0 if passaram else 1
 
 

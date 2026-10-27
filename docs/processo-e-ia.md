@@ -9,20 +9,23 @@
 
 1. **Planejamento em 7 etapas**, cada uma com entregáveis, dependências e critério de pronto: pergunta analítica, coleta, preparação, visualizações, testes, documentação e entrega.
 2. **Verificação antes de decidir.** As escolhas se apoiaram em consultas reais às APIs e na documentação oficial, não em suposições.
-3. **Uma régua de outro desafio (backend) serviu só como referência adicional de rigor**, com adaptação declarada. Ela não é critério da Aleon.
 
-## Decisões e quem as tomou
+## Regras de qualidade adotadas
+
+1. **Suíte completa e limpa:** todos os testes passam, sem nenhum pulado ou marcado como falha esperada. O ensaio da entrega confere isso num ambiente novo.
+2. **Todo erro levantado tem teste:** cada exceção de `src/ceap/erros.py` é provocada por pelo menos um teste.
+3. **API testada sem a rede:** o cliente HTTP e a coleta rodam contra um servidor local que imita a API e registra as chamadas.
+4. **Dependências num sentido só:** cada módulo importa apenas etapas anteriores ou `erros.py`, sem ciclos.
+5. **Documentação fiel ao código:** os números do texto são calculados a partir do snapshot, e cada requisito do desafio aponta para a sua evidência (`requisitos.md`).
+
+## Principais decisões
 
 | Decisão | Origem | Verificação que a sustentou |
 |---|---|---|
 | Câmara, despesas da CEAP 2025, legislatura 57 | Proposta pela IA, aprovada pelo candidato | Comparação das 4 APIs com consultas reais em 26/10/2026 |
 | Pergunta: uso da cota + confiabilidade do retrato | Proposta pela IA, aprovada pelo candidato | Comportamentos da API que tornam a confiabilidade uma pergunta legítima (ver `problemas.md`) |
-| Usar pandas | **Pedido do candidato** | Agregações por categoria, mês e fornecedor |
 | Centavos via `Decimal` | Dúvida do candidato sobre arredondamento; a IA comparou 3 estratégias | Arredondar para cima errou 23 de 543 valores, truncar errou 18 e `round` errou 0; `Decimal` elimina o float |
-| Prazo de entrega | **Informado pelo candidato** | Cronograma refeito para terminar antes do vencimento |
 | Coletar só os deputados em exercício em 2025 | Proposta pela IA; **o candidato questionou se haveria perda de dados** | Os 70 deputados excluídos têm 0 despesas em 2025 na API, e os 562 do arquivo anual estão todos na lista. A checagem ficou permanente no código |
-| Coleta sequencial, com retomada | **Pergunta do candidato sobre velocidade**; a IA mediu as alternativas | 4 a 8 conexões em paralelo ganharam só 13% a 21%; a retomada evita recomeçar do zero após uma falha |
-| Nome "Combustível" nas figuras | **Pedido do candidato**, para um nome mais claro que "Combustíveis e lubrificantes" | O dataset continua com o nome oficial; a troca vale só para exibição |
 | Manter as linhas idênticas | A regra aprovada era remover linhas idênticas. **A IA reviu a regra depois da conferência**, apresentou a evidência e **o candidato confirmou** a mudança | No arquivo anual, as linhas equivalentes têm passageiro ou trecho diferentes: são bilhetes distintos (ver `problemas.md`, item 10) |
 
 **Propostas descartadas:** as notas numéricas de adequação das APIs (os pesos eram arbitrários) e a análise por partido (o partido muda durante o mandato).

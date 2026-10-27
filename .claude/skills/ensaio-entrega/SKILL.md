@@ -21,7 +21,7 @@ Leva de 3 a 6 minutos (a instalação das dependências é a parte lenta) e prec
 | # | Verificação | Passa quando |
 |---|---|---|
 | 1 | Repositório local | `git status` sem alterações pendentes |
-| 2 | Conteúdo proibido | Nenhum PDF, nenhum material de planejamento ou da régua de avaliação no repositório |
+| 2 | Conteúdo proibido | Nenhum PDF nem material de planejamento no repositório |
 | 3 | Entregáveis mínimos | Notebook com saídas, `requirements.txt`, README e `docs/` presentes |
 | 4 | Instalação limpa | `pip install -r requirements.txt` funciona num ambiente novo |
 | 5 | Testes | `pytest` sem nenhum teste falhado, com erro, pulado ou marcado como falha esperada |

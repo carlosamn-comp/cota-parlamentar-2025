@@ -21,9 +21,9 @@ from ceap.analise import (
     ler_tetos,
     maiores_fornecedores,
     menor_mes,
-    pela_raiz_do_cnpj,
     nome_curto,
     nome_em_frase,
+    pela_raiz_do_cnpj,
     por_categoria,
     por_mes,
     retrato_fornecedores,
@@ -95,7 +95,7 @@ def test_raiz_do_cnpj_junta_filiais_e_mantem_pessoa_fisica():
         }
     )
     assert list(pela_raiz_do_cnpj(dados)["fornecedor_id"]) == ["11222333", "11222333", "99888777", "PF-1"]
-    assert list(dados["fornecedor_id"])[0] == "11222333000144"  # não altera a tabela original
+    assert dados["fornecedor_id"].iloc[0] == "11222333000144"  # não altera a tabela original
 
 
 def test_fornecedores_da_categoria_medem_dependencia_de_cada_deputado():
@@ -165,7 +165,7 @@ def test_le_os_27_tetos_e_recusa_arquivo_incompleto_ou_repetido(tmp_path):
     tetos = ler_tetos(escrever_tetos(tmp_path, validos))
     assert list(tetos.columns) == ["uf", "teto_mensal_centavos"]
     assert tetos["teto_mensal_centavos"].iloc[1] == 10001
-    for invalido in (validos[:26], validos[:26] + [validos[0]], validos[:26] + [("U99", 0)]):
+    for invalido in (validos[:26], [*validos[:26], validos[0]], [*validos[:26], ("U99", 0)]):
         with pytest.raises(ErroDados, match="27 UFs"):
             ler_tetos(escrever_tetos(tmp_path, invalido))
 

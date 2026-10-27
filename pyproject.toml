@@ -9,9 +9,25 @@ description = "Coleta e análise das despesas da cota parlamentar (CEAP) 2025 da
 requires-python = ">=3.11"
 dependencies = ["requests>=2.32", "pandas>=2.2", "matplotlib>=3.8"]
 
+[project.optional-dependencies]
+# Só para quem desenvolve: estilo (ruff) e tipos (mypy). A entrega usa o requirements.txt.
+# Instalar com: pip install -e ".[dev]"
+dev = ["ruff==0.17.3", "mypy==2.4.0", "pandas-stubs==3.0.5.260914", "types-requests==2.33.0.20261006"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["src"]

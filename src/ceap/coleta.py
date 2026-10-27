@@ -18,7 +18,7 @@ import os
 import shutil
 import zipfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -120,12 +120,13 @@ def ids_do_arquivo_anual(conteudo_zip: bytes) -> set[int]:
 
 def coletar(
     pasta_dados: Path,
-    parametros: Parametros = Parametros(),
+    parametros: Parametros | None = None,
     *,
     cliente: ClienteCamara | None = None,
     recomecar: bool = False,
 ) -> dict[str, Any]:
     """Executa a coleta completa e grava o snapshot em `pasta_dados/raw`. Devolve o manifesto."""
+    parametros = parametros or Parametros()
     cliente = cliente or ClienteCamara(base_url=parametros.url_api)
     partes = urlsplit(parametros.arquivo_anual)
     cliente_arquivos = dataclasses.replace(cliente, base_url=f"{partes.scheme}://{partes.netloc}")
@@ -250,4 +251,4 @@ def _sha256(conteudo: bytes) -> str:
 
 
 def _agora() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")

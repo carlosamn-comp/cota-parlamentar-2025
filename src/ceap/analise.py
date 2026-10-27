@@ -81,7 +81,7 @@ def por_categoria(despesas: pd.DataFrame, limite: float = LIMITE_OUTRAS) -> pd.D
     total = int(soma.sum())
     principais = soma[soma / total >= limite].sort_values(ascending=False)
     menores = soma[soma / total < limite]
-    linhas = [(nome_curto(nome), int(valor)) for nome, valor in principais.items()]
+    linhas = [(nome_curto(str(nome)), int(valor)) for nome, valor in principais.items()]
     if len(menores):
         linhas.append((f"Outras ({len(menores)} categorias)", int(menores.sum())))
     tabela = pd.DataFrame(linhas, columns=["categoria", "centavos"])
@@ -132,7 +132,7 @@ class MenorMes:
 
     meses: pd.DataFrame  # saída de `por_mes`
     mes: int
-    variacao_por_categoria: pd.Series  # centavos no mês − média dos outros, da maior queda à menor
+    variacao_por_categoria: pd.Series  # centavos no mês menos a média dos outros, da maior queda à menor
     deputados_por_mes: pd.Series  # deputados com alguma despesa em cada mês
 
     @property
@@ -156,7 +156,7 @@ class MenorMes:
 def menor_mes(despesas: pd.DataFrame) -> MenorMes:
     """Acha o mês de menor valor e mostra de quais categorias veio a diferença."""
     meses = por_mes(despesas)
-    mes = int(meses.loc[meses["centavos"].idxmin(), "mes"])
+    mes = int(meses["mes"].to_numpy()[meses["centavos"].to_numpy().argmin()])
     por_categoria = despesas.pivot_table(
         index="categoria", columns="mes", values=VALOR, aggfunc="sum", fill_value=0
     ).reindex(columns=range(1, 13), fill_value=0)
@@ -187,9 +187,7 @@ def maiores_fornecedores(despesas: pd.DataFrame, quantidade: int = 5) -> pd.Data
     """Maiores fornecedores pelo valor líquido, cada um com o nome mais frequente do seu CNPJ."""
     # O mesmo CNPJ aparece com grafias diferentes (ex.: "TAM" e "LATAM Airlines Brasil");
     # o agrupamento é sempre pelo CNPJ, e o nome serve só para exibir.
-    nomes = despesas.groupby("fornecedor_id")["fornecedor_nome"].agg(
-        lambda nomes: nomes.value_counts().sort_index().idxmax()
-    )
+    nomes = despesas.groupby("fornecedor_id")["fornecedor_nome"].agg(_nome_mais_frequente)
     soma = despesas.groupby("fornecedor_id")[VALOR].sum().sort_values(ascending=False).head(quantidade)
     return pd.DataFrame(
         {
@@ -199,6 +197,12 @@ def maiores_fornecedores(despesas: pd.DataFrame, quantidade: int = 5) -> pd.Data
             "participacao": soma.to_numpy() / despesas[VALOR].sum(),
         }
     )
+
+
+def _nome_mais_frequente(nomes: pd.Series) -> str:
+    # sort_index antes de idxmax: num empate, vence a ordem alfabética, e o resultado não
+    # depende da ordem das linhas no snapshot.
+    return str(nomes.value_counts().sort_index().idxmax())
 
 
 def fornecedores_com_mais_de_um_nome(despesas: pd.DataFrame) -> int:
@@ -311,7 +315,7 @@ class UsoDoTeto:
 
 def ler_tetos(caminho: Path) -> pd.DataFrame:
     """Teto mensal da cota por UF, transcrito do anexo do Ato da Mesa nº 43/2009."""
-    tabela = pd.read_csv(caminho, dtype={"uf": str, "teto_mensal_centavos": "int64"})
+    tabela = pd.read_csv(caminho, dtype={"uf": "str", "teto_mensal_centavos": "int64"})
     if (
         len(tabela) != UNIDADES_DA_FEDERACAO
         or tabela["uf"].duplicated().any()

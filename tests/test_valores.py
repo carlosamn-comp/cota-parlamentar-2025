@@ -29,7 +29,8 @@ def test_converte_para_centavos_sem_perder_centavo(valor, esperado):
     "valor, trecho",
     [
         (Decimal("10.005"), "mais de 2 casas"),
-        (Decimal("NaN"), "mais de 2 casas"),
+        (Decimal("NaN"), "não é um número finito"),
+        (Decimal("Infinity"), "não é um número finito"),
         (10.5, "não numérico"),  # float nunca deveria chegar aqui
         (True, "não numérico"),
         ("10.50", "não numérico"),

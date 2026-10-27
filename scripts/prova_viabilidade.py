@@ -18,7 +18,7 @@ import statistics
 import time
 import zipfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -194,7 +194,7 @@ def main() -> int:
     linhas, anunciado_lista = listar_deputados(cliente)
     ids = sorted({linha["id"] for linha in linhas})
     sorteio = random.Random(SEMENTE).sample([i for i in ids if i != DEPUTADO_REFERENCIA], TAMANHO_AMOSTRA - 1)
-    amostra_ids = sorted(sorteio + [DEPUTADO_REFERENCIA])
+    amostra_ids = sorted([*sorteio, DEPUTADO_REFERENCIA])
 
     amostra = [coletar_despesas(cliente, i) for i in amostra_ids]
     sem_legislatura = {i: total_sem_legislatura(cliente, i) for i in amostra_ids[:5]}
@@ -210,7 +210,7 @@ def main() -> int:
 
     anual = ler_arquivo_anual(baixar_arquivo_anual())
     resultado = {
-        "executado_em_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "executado_em_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "lista_deputados": {"linhas": len(linhas), "anunciado": anunciado_lista, "ids_distintos": len(ids)},
         "amostra_ids": amostra_ids,
         "amostra": amostra,

@@ -9,8 +9,8 @@ from snapshot_falso import gravar_snapshot, registro
 
 from ceap.conferencia import (
     carregar_arquivo_anual,
-    confiabilidade,
     conferir,
+    confiabilidade,
     ler_arquivo_anual,
     partido_nas_fontes,
 )
@@ -41,7 +41,8 @@ def test_arquivo_alterado_no_snapshot_interrompe(tmp_path):
 def test_contagem_diferente_do_manifesto_interrompe(tmp_path):
     gravar_snapshot(tmp_path, {1: [registro()]})
     manifesto = tmp_path / "manifesto_2025.json"
-    manifesto.write_text(manifesto.read_text(encoding="utf-8").replace('"registros": 1', '"registros": 2'), encoding="utf-8")
+    alterado = manifesto.read_text(encoding="utf-8").replace('"registros": 1', '"registros": 2')
+    manifesto.write_text(alterado, encoding="utf-8")
     with pytest.raises(ErroDados, match="manifesto anuncia 2"):
         ler_snapshot(tmp_path)
 

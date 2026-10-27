@@ -80,7 +80,11 @@ def centavos_exatos(valor: Any, campo: str) -> int:
     if isinstance(valor, bool) or not isinstance(valor, (Decimal, int)):
         raise ErroDados(f"{campo}: valor não numérico {valor!r}")
     decimal = Decimal(valor)
-    if not decimal.is_finite() or decimal.as_tuple().exponent < -2:
+    expoente = decimal.as_tuple().exponent
+    # NaN e infinito têm expoente em letra ("n", "F"), não em número: não são dinheiro.
+    if not isinstance(expoente, int):
+        raise ErroDados(f"{campo}: {valor} não é um número finito")
+    if expoente < -2:
         # Com até 2 casas a conversão é exata; com mais, qualquer regra de arredondamento
         # seria uma decisão nossa sobre o dinheiro, então paramos e avisamos.
         raise ErroDados(f"{campo}: {valor} tem mais de 2 casas decimais")
@@ -244,4 +248,5 @@ def _linhas(caminho: Path) -> Iterator[dict[str, Any]]:
 
 
 def _dados(linha: dict[str, Any]) -> list[dict[str, Any]]:
-    return json.loads(linha["corpo"], parse_float=Decimal)["dados"]
+    dados: list[dict[str, Any]] = json.loads(linha["corpo"], parse_float=Decimal)["dados"]
+    return dados

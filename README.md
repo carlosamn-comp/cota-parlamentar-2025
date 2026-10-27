@@ -47,6 +47,14 @@ python -m ceap coletar --pasta-dados data-nova
 
 **Atenção:** sem `--pasta-dados`, a coleta grava em `data/` e **sobrescreve** o snapshot versionado (`data/raw`) e o arquivo anual (`data/externo`). Como a Câmara atualiza a base todo dia, os números deixariam de bater com o notebook e com os documentos. A pasta `data-nova/` fica fora do Git.
 
+Para desenvolver, as verificações de estilo e de tipos ficam num extra que a entrega não instala:
+
+```bash
+pip install -e ".[dev]"
+```
+
+Depois, `ruff check` e `mypy` (modo estrito) rodam sem apontamentos.
+
 ## Como funciona
 
 ```

@@ -14,6 +14,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter, PercentFormatter
 
@@ -70,7 +71,9 @@ def figura_categorias(
     rotulos = [textwrap.fill(nome, 32) for nome in ordem["categoria"]]
     eixo.barh(rotulos, valores, height=0.62, color=cores, edgecolor=SUPERFICIE, linewidth=2)
     folga = valores.max() * 0.015
-    for posicao, (valor, centavos, fracao) in enumerate(zip(valores, ordem["centavos"], ordem["participacao"])):
+    for posicao, (valor, centavos, fracao) in enumerate(
+        zip(valores, ordem["centavos"], ordem["participacao"], strict=True)
+    ):
         rotulo = f"{formatar_reais(int(centavos), compacto=True)} · {formatar_percentual(fracao)}"
         eixo.text(max(valor, 0) + folga, posicao, rotulo, va="center", color=TINTA_SECUNDARIA, fontsize=9)
     eixo.set_xlim(0, valores.max() * 1.28)
@@ -115,7 +118,7 @@ def figura_concentracao(
     fica à direita (quantos fornecedores e quanto do valor) é informado no gráfico.
     """
     figura, eixo = _nova_figura(titulo, subtitulo, rodape)
-    for (nome, dados), cor in zip(series.items(), (DESTAQUE, SEGUNDA_SERIE)):
+    for (nome, dados), cor in zip(series.items(), (DESTAQUE, SEGUNDA_SERIE), strict=False):
         curva = dados.curva
         eixo.plot(curva["fracao_fornecedores"], curva["fracao_valor"], color=cor, linewidth=2, label=nome)
         necessarios = dados.fornecedores_para(marca)
@@ -167,7 +170,7 @@ def figura_uso_do_teto(
     deputados ficaram abaixo dela é informado no gráfico, para nenhum sumir sem aviso.
     """
     figura, eixo = _nova_figura(titulo, subtitulo, rodape)
-    faixas = np.arange(de, ate + 1e-9, 0.025)
+    faixas = np.arange(de, ate + 1e-9, 0.025).tolist()
     (nome_barras, barras), (nome_contorno, contorno) = series.items()
     eixo.hist(barras, bins=faixas, color=DESTAQUE, edgecolor=SUPERFICIE, linewidth=1.5, label=nome_barras)
     eixo.hist(contorno, bins=faixas, histtype="step", color=SEGUNDA_SERIE, linewidth=2, label=nome_contorno)
@@ -201,7 +204,7 @@ def salvar(figura: Figure, pasta: Path, nome: str) -> Path:
     return caminho
 
 
-def _nova_figura(titulo: str, subtitulo: str, rodape: str, esquerda: float = 0.09) -> tuple[Figure, plt.Axes]:
+def _nova_figura(titulo: str, subtitulo: str, rodape: str, esquerda: float = 0.09) -> tuple[Figure, Axes]:
     # Margens fixas: título e subtítulo alinhados à esquerda da figura, rodapé embaixo.
     figura = plt.figure(figsize=TAMANHO)
     eixo = figura.add_axes((esquerda, 0.17, 0.97 - esquerda, 0.62))

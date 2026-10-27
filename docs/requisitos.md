@@ -38,8 +38,8 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | D3 | Comentários no código | D | `src/ceap` | Comentários explicam o porquê; docstrings nas funções públicas | ✅ |
 | D4 | Documentar os processos | D | `docs/metodologia.md` | Decisões com evidência | ✅ |
 | D5 | README bem estruturado | D | `README.md` | Resultados, como rodar, estrutura e links | ✅ |
-| D6 | Type hinting | D | `src/ceap` | Funções e dataclasses tipadas | ✅ |
-| D7 | Código limpo e legível | D | Pacote com módulos de uma responsabilidade cada | `src/ceap/*.py` | 🔎 ver evidência |
+| D6 | Type hinting | D | `src/ceap` | Funções e dataclasses tipadas; `mypy --strict` sem erros no pacote (configurado no `pyproject.toml`) | ✅ |
+| D7 | Código limpo e legível | D | Pacote com módulos de uma responsabilidade cada | `src/ceap/*.py`; `ruff check` sem apontamentos | 🔎 ver evidência |
 | D8 | Tratamento consistente de erros | D | Exceções próprias em `src/ceap/erros.py` | Cada erro levantado tem teste | ✅ |
 | D9 | Estrutura lógica do código | D | Cliente → coleta → preparação → conferência → análise → figuras | Dependências num sentido só: cada módulo importa apenas etapas anteriores ou `erros.py`, sem ciclos | ✅ |
 | D10 | Simplicidade e qualidade | D | Sem banco de dados nem servidor; dependências mínimas | `requirements.txt` | ✅ |

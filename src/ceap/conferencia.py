@@ -108,8 +108,9 @@ class Confiabilidade:
 
     def valores(self, categoria: str) -> tuple[int, int]:
         """Centavos da categoria na API e no arquivo."""
-        linha = self.por_categoria.set_index("categoria").loc[categoria]
-        return int(linha["centavos_api"]), int(linha["centavos_arquivo"])
+        linha = self.por_categoria.set_index("categoria").loc[categoria, ["centavos_api", "centavos_arquivo"]]
+        api, arquivo = linha.to_numpy()
+        return int(api), int(arquivo)
 
     def so_na_api_desde(self, categoria: str, mes: int) -> tuple[int, float]:
         """Quanto da categoria, de `mes` em diante, a API tem a mais que o arquivo.

@@ -15,3 +15,6 @@ data/raw/parcial/
 
 # Ferramentas locais de edição (ex.: gerador do notebook), fora da entrega
 local/
+
+# Coleta nova feita fora do snapshot versionado (README, "Como rodar")
+data-nova/

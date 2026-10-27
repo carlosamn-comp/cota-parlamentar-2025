@@ -37,11 +37,15 @@ pytest
 jupyter nbconvert --to notebook --execute --inplace notebooks/analise.ipynb
 ```
 
-O notebook lê o snapshot versionado em `data/raw`, sem acessar a internet. Para coletar os dados de novo (cerca de 7 minutos, e os números podem mudar porque a Câmara atualiza a base todo dia):
+O notebook lê o snapshot versionado em `data/raw`, sem acessar a internet.
+
+Para coletar os dados de novo (cerca de 7 minutos), use outra pasta:
 
 ```bash
-python -m ceap coletar
+python -m ceap coletar --pasta-dados data-nova
 ```
+
+**Atenção:** sem `--pasta-dados`, a coleta grava em `data/` e **sobrescreve** o snapshot versionado (`data/raw`) e o arquivo anual (`data/externo`). Como a Câmara atualiza a base todo dia, os números deixariam de bater com o notebook e com os documentos. A pasta `data-nova/` fica fora do Git.
 
 ## Como funciona
 

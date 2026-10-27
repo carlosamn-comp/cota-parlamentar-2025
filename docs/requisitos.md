@@ -26,7 +26,7 @@ Cada requisito do desafio sobre o trabalho, parafraseado, ligado ao lugar do rep
 |---|---|---|---|---|---|
 | 2a | Gráficos com biblioteca à escolha | O | `src/ceap/figuras.py` (matplotlib) | Figuras no notebook e em `reports/figures` | ✅ |
 | 2b | Pelo menos 3 visualizações distintas | O | 4 figuras: barras, linha, curva de concentração e histograma do uso do teto | `reports/figures/*.png` | ✅ |
-| 2c | Gerar insights | O | Seção 0 do notebook | 5 achados com número, comparação e limite | ✅ |
+| 2c | Gerar insights | O | Resumo do notebook | 5 achados com número, comparação e limite | ✅ |
 | 2d | Documentar as descobertas | O | Notebook e README | Os números do README são os do notebook | ✅ |
 
 ## Diferenciais

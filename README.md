@@ -112,7 +112,7 @@ scripts/         prova de viabilidade da coleta
 | [`docs/metodologia.md`](docs/metodologia.md) | Decisões com evidência e dicionário de dados |
 | [`docs/problemas.md`](docs/problemas.md) | Problemas da fonte e do processamento, com soluções e sugestões |
 | [`docs/processo-e-ia.md`](docs/processo-e-ia.md) | Como conduzi o trabalho, as decisões que tomei e como cada etapa foi verificada |
-| [`docs/requisitos.md`](docs/requisitos.md) | Cada requisito do desafio ligado à evidência no repositório |
+| [`docs/requisitos.md`](docs/requisitos.md) | Cada requisito do desafio sobre o trabalho ligado à evidência no repositório |
 
 ## Uso de IA
 

@@ -14,7 +14,7 @@ Usei o **Claude Code** (Anthropic) como assistente: ele pesquisou a documentaç�
 2. **Todo erro levantado tem teste:** cada exceção de `src/ceap/erros.py` é provocada por pelo menos um teste.
 3. **API testada sem a rede:** o cliente HTTP e a coleta rodam contra um servidor local que imita a API e registra as chamadas.
 4. **Dependências num sentido só:** cada módulo importa apenas etapas anteriores ou `erros.py`, sem ciclos.
-5. **Documentação fiel ao código:** os números do texto são calculados a partir do snapshot, e cada requisito do desafio aponta para a sua evidência (`requisitos.md`).
+5. **Documentação fiel ao código:** os números do texto são calculados a partir do snapshot, e cada requisito do desafio sobre o trabalho aponta para a sua evidência (`requisitos.md`).
 6. **Estilo e tipos verificados:** `ruff` e `mypy` em modo estrito, sem apontamentos (extras de desenvolvimento no `pyproject.toml`).
 
 ## Principais decisões

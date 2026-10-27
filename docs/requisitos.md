@@ -1,9 +1,9 @@
 # Matriz de requisitos
 
-Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o atende. O documento original do desafio não é publicado aqui.
+Cada requisito do desafio sobre o trabalho, parafraseado, ligado ao lugar do repositório que o atende. O documento original do desafio não é publicado aqui.
 
 **Tipo:** **O** = obrigatório; **D** = diferencial (valorizado na avaliação); **O\*** = aparece como diferencial, mas a entrega exige GitHub.
-**Situação:** ✅ atendido, de forma verificável no repositório; 🔎 **ver evidência**, critério subjetivo (qualidade, beleza, criatividade), em que a matriz só aponta onde olhar e o julgamento cabe ao avaliador; ⏳ pendente.
+**Situação:** ✅ atendido, de forma verificável no repositório; 🔎 **ver evidência**, critério subjetivo (qualidade, beleza, criatividade), em que a matriz só aponta onde olhar e o julgamento cabe ao avaliador.
 
 ## Visão geral e extração dos dados
 
@@ -56,19 +56,4 @@ Cada requisito do desafio, parafraseado, ligado ao lugar do repositório que o a
 | D21 | Documentar as soluções | D | `docs/problemas.md` | Coluna "solução" | ✅ |
 | D22 | Sugerir saídas para o que não foi resolvido | D | `docs/problemas.md` e seção 7 do notebook | Pedidos via Lei de Acesso à Informação: definição dos campos, divergências entre as fontes, cargos com adicional e trechos fora da cota | ✅ |
 
-## Entrega
-
-| ID | Requisito | Tipo | Onde é atendido | Evidência | Situação |
-|---|---|---|---|---|---|
-| O1 | Prazo de 72 horas | O | Cronograma do projeto | Entrega antes do vencimento | ⏳ |
-| O2 | Repositório Git privado no GitHub | O | GitHub | Visibilidade "Private"; sem acesso anônimo | ✅ |
-| O3 | Compartilhar com o usuário indicado | O | Configurações do repositório | Convite enviado a DesafioAleonAI em 27/10/2026 | ✅ |
-| O4 | Notebook Jupyter com os resultados | O | `notebooks/analise.ipynb` | Executado, com saídas; o ensaio executa de novo do zero | ✅ |
-| O5 | Documentação | O | `README.md` e `docs/` | 5 documentos | ✅ |
-| O6 | Requirements | O | `requirements.txt` | Versões fixadas; instalação limpa testada no ensaio | ✅ |
-| O7 | Possível videoconferência | Aviso | Roteiro de apresentação | Preparado depois da entrega | ⏳ |
-| O8 | Não publicar o documento do desafio | O | Conteúdo do repositório | O ensaio (`.claude/skills/ensaio-entrega`) confere que não há PDF nem material de planejamento | ✅ |
-| O9 | O código não espera entrada do usuário | O | Comandos com valores padrão | `tests/test_cli.py` roda a coleta com a entrada fechada | ✅ |
-| O10 | Notificar a entrega por e-mail | O | E-mail do candidato | E-mail enviado | ⏳ |
-
-**Resumo:** dos 46 itens (2 da visão geral, 8 de extração, 4 de visualização, 22 diferenciais e 10 de entrega), 38 estão atendidos de forma verificável, 5 são critérios subjetivos com a evidência indicada (D7, D15, D17, D18 e D19) e 3 estão pendentes (O1, O7 e O10), porque dependem do envio do e-mail e da possível entrevista.
+**Resumo:** dos 36 itens (2 da visão geral, 8 de extração, 4 de visualização e 22 diferenciais), 31 estão atendidos de forma verificável e 5 são critérios subjetivos com a evidência indicada (D7, D15, D17, D18 e D19).

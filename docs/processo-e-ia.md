@@ -15,6 +15,7 @@ Usei o **Claude Code** (Anthropic) como assistente: ele pesquisou a documentaç�
 3. **API testada sem a rede:** o cliente HTTP e a coleta rodam contra um servidor local que imita a API e registra as chamadas.
 4. **Dependências num sentido só:** cada módulo importa apenas etapas anteriores ou `erros.py`, sem ciclos.
 5. **Documentação fiel ao código:** os números do texto são calculados a partir do snapshot, e cada requisito do desafio aponta para a sua evidência (`requisitos.md`).
+6. **Estilo e tipos verificados:** `ruff` e `mypy` em modo estrito, sem apontamentos (extras de desenvolvimento no `pyproject.toml`).
 
 ## Principais decisões
 
@@ -25,6 +26,7 @@ Usei o **Claude Code** (Anthropic) como assistente: ele pesquisou a documentaç�
 | Centavos via `Decimal` | **Questionei como arredondar os centavos** e pedi a comparação de 3 estratégias antes de decidir | Arredondar para cima errou 23 de 543 valores, truncar errou 18 e `round` errou 0; `Decimal` elimina o float |
 | Coletar só os deputados em exercício em 2025 | **Questionei se o filtro perderia dados** e só aprovei depois da prova, com a checagem permanente no código | Os 70 deputados excluídos têm 0 despesas em 2025 na API, e os 562 do arquivo anual estão todos na lista |
 | Manter as linhas idênticas | Eu tinha aprovado remover as linhas idênticas. A conferência com o arquivo anual contradisse a regra; **analisei a evidência e decidi mantê-las** | No arquivo anual, as linhas equivalentes têm passageiro ou trecho diferentes: são bilhetes distintos (ver `problemas.md`, item 10) |
+| Comparar cada deputado com o teto do seu estado | **Submeti a entrega a uma revisão crítica** antes do envio; ela mostrou que o achado 4 comparava valores de 27 tetos diferentes, e defini a correção | Tetos do Ato da Mesa nº 270/2023 conferidos com o PDF original; conta feita com e sem passagens aéreas, porque o Ato deixa parte delas fora da cota |
 
 **O que descartei:** notas numéricas de adequação das APIs (os pesos seriam arbitrários) e análise por partido (o partido muda durante o mandato).
 
@@ -120,3 +122,21 @@ O cronograma inicial tinha 9 blocos. Quando revisei o cronograma, em 26/10/2026,
   - A skill `/ensaio-entrega`, que clona o último commit, instala o `requirements.txt` num ambiente novo, roda os testes e executa o notebook do zero.
 - **Ensaio da entrega (26/10/2026, commit `00ecdcd`):** 6 de 6 verificações passaram. O repositório está limpo e sem material proibido, os entregáveis estão presentes, a instalação funciona num ambiente novo com Python 3.13.5, os 95 testes passam sem nenhum pulado e o notebook executa do zero sem erros.
 - **Como o notebook foi escrito:** durante o desenvolvimento, as células foram montadas por um script auxiliar, que ficou fora do repositório. O notebook entregue é o arquivo comum do Jupyter, editável à mão. Ele executa sem erros em cerca de 50 s (2 execuções medidas em 27/10/2026, de 47 s e 50 s), e a suíte tem 95 testes passando, nenhum pulado.
+
+## Revisão crítica e correções, 27/10/2026
+
+Antes do envio, submeti a entrega a uma revisão crítica e organizei as correções em três fases: coerência e documentação (A), análise (B) e código (C). Cada item virou um commit.
+
+| Item | O que mudou | Verificação |
+|---|---|---|
+| A1 | Contagens e tempos alinhados entre os documentos; base completa no lugar da amostra; o que foi feito do B6 e do B8; versão do Python que foi testada | Contagens recalculadas por código; tempo do notebook medido |
+| A2 | Camada bruta (cópia fiel, com os dados pessoais que a Câmara publica) separada da camada de análise (minimizada) | 214 CPFs de fornecedores, 208.144 linhas com CPF de deputado e 37.770 com nome de passageiro, contados por código |
+| A3 | Evidência de que o arquivo anual traz o partido atual, não o da data da despesa | `conferencia.partido_nas_fontes`: 19 deputados trocam de partido na lista da API; nenhum varia no arquivo |
+| A4 | Aviso de que a coleta sobrescreve o snapshot, e como coletar em outra pasta | — |
+| A5 | Critérios subjetivos da matriz marcados como "ver evidência" | 38 itens verificáveis, 5 subjetivos, 3 pendentes |
+| A6 | O ensaio confere se o último commit já foi enviado ao GitHub | Com commits ainda não enviados, a verificação falha, como deve |
+| B1 | Achado 4 refeito: o total do ano de cada deputado contra 12 vezes o teto mensal da UF | 27 tetos conferidos com o PDF original (27 de 27 iguais); mediana de 98,6% do teto, 80,5% sem passagens aéreas |
+| B2 | Concentração também pela raiz do CNPJ; nova seção sobre a divulgação; figura 3 recortada até 25% dos fornecedores | 7,0% dos fornecedores somam 80% pela raiz, contra 6,6% pelo CNPJ; 87,6% dos fornecedores de divulgação atendem um só deputado |
+| C1 | Cálculos dos capítulos movidos do notebook para funções testadas | Texto gerado comparado antes e depois: igual |
+| C2 | `ruff` e `mypy --strict` como extras de desenvolvimento | Nenhum apontamento |
+| Revisão | 2 defeitos corrigidos (unidade do formato compacto e troca de siglas), casos-limite protegidos, docstrings e comentários com o porquê; erro do float medido na base completa | 114 testes passando, nenhum pulado; notebook executa sem erros em cerca de 50 s (2 execuções, de 50 s e 52 s) |

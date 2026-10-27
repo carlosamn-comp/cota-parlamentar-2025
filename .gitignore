@@ -12,3 +12,6 @@ data/poc/
 data/raw/parcial/
 *.tmp
 *.egg-info/
+
+# Ferramentas locais de edição (ex.: gerador do notebook), fora da entrega
+local/

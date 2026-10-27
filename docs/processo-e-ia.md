@@ -179,3 +179,5 @@ Pedi duas melhorias finais: transformar a falta de integração contínua, que e
 | Documentação no código | Docstrings em todas as funções e classes públicas e nos auxiliares menos óbvios, com o que cada uma devolve e quando levanta erro; comentários só onde explicam o porquê | `ruff` e `mypy --strict` sem apontamentos |
 
 Ao final, 130 testes passando, nenhum pulado. O texto do notebook ficou idêntico ao de antes do refinamento nas 24 células, e as 4 figuras saíram com os mesmos bytes.
+
+**Verificação do CI e do refinamento (27/10/2026, commit `edba2db`):** o ensaio passou em 6 de 7 verificações; a única falha foi a esperada, o push ainda não feito. Em contêineres Docker com Linux, Python 3.11.18 e 3.13.18, os passos do CI passaram: `ruff` e `mypy` sem apontamentos, os 130 testes e o notebook sem erros, com o texto idêntico ao do notebook versionado nas 24 células.

@@ -237,3 +237,19 @@ def test_deputado_com_despesa_no_arquivo_e_vazio_na_api_fica_no_manifesto(servid
     manifesto = coletar(tmp_path, parametros(servidor), cliente=cliente)
     assert manifesto["arquivo_anual"]["com_despesa_e_nenhuma_na_api"] == [2]
     assert manifesto["registros"] == 2
+
+
+def test_copia_de_trabalho_corrompida_interrompe_antes_de_publicar(servidor, cliente, tmp_path, monkeypatch):
+    # Simula um disco que grava errado na pasta de trabalho: nada pode chegar ao snapshot.
+    from ceap import coleta as modulo
+
+    gravar = modulo._gravar_atomico
+
+    def gravar_corrompido(destino, conteudo):
+        gravar(destino, conteudo + b"!" if "nova_geracao" in destino.parts else conteudo)
+
+    monkeypatch.setattr(modulo, "_gravar_atomico", gravar_corrompido)
+    montar_api(servidor, {1: despesas_ficticias(2)})
+    with pytest.raises(ColetaIncompleta, match="cópia de trabalho"):
+        coletar(tmp_path, parametros(servidor), cliente=cliente)
+    assert _arquivos_publicados(tmp_path) == {}

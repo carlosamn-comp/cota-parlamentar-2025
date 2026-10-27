@@ -140,3 +140,5 @@ Antes do envio, submeti a entrega a uma revisão crítica e organizei as correç
 | C1 | Cálculos dos capítulos movidos do notebook para funções testadas | Texto gerado comparado antes e depois: igual |
 | C2 | `ruff` e `mypy --strict` como extras de desenvolvimento | Nenhum apontamento |
 | Revisão | 2 defeitos corrigidos (unidade do formato compacto e troca de siglas), casos-limite protegidos, docstrings e comentários com o porquê; erro do float medido na base completa | 114 testes passando, nenhum pulado; notebook executa sem erros em cerca de 50 s (2 execuções, de 50 s e 52 s) |
+
+**Ensaio da entrega (27/10/2026, commit `ecbdc87`):** 5 de 7 verificações passaram. Num clone limpo, a instalação funciona num ambiente novo com Python 3.13.5, os 114 testes passam sem nenhum pulado e o notebook executa do zero sem erros; o repositório não tem material proibido. As 2 falhas eram esperadas naquele momento: os commits ainda não tinham sido enviados ao GitHub, e havia duas pastas de outra ferramenta (`.agents/` e `.codex/`) fora do Git.

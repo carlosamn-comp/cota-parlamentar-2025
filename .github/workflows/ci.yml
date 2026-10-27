@@ -1,0 +1,65 @@
+# Integração contínua: a cada push e pull request, as mesmas verificações do ensaio da
+# entrega rodam num Linux limpo, nas duas pontas das versões de Python suportadas.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # permite rodar à mão pela aba Actions
+
+# O workflow só lê o repositório; nada aqui precisa de permissão de escrita.
+permissions:
+  contents: read
+
+# Um push novo na mesma branch cancela a execução anterior, que já ficou obsoleta.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # Uma versão falhando não interrompe a outra: o resultado das duas ajuda a diagnosticar.
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+
+    steps:
+      # Versões exatas das actions, como no requirements.txt: a mesma execução amanhã.
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            pyproject.toml
+
+      - name: Instalar a entrega e as ferramentas de desenvolvimento
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install -e ".[dev]"
+
+      - name: Estilo (ruff)
+        run: ruff check
+
+      - name: Tipos (mypy estrito)
+        run: mypy
+
+      - name: Testes (sem acessar a API real)
+        run: pytest -q
+
+      # O nbconvert interrompe se alguma célula levantar exceção.
+      - name: Notebook do início ao fim
+        run: >
+          jupyter nbconvert --to notebook --execute notebooks/analise.ipynb
+          --output-dir "$RUNNER_TEMP" --output analise-executado
+
+      # O notebook versionado é o que o avaliador lê: o texto dele tem de ser o que o código produz hoje.
+      - name: Texto do notebook igual ao versionado
+        run: python scripts/conferir_notebook.py notebooks/analise.ipynb "$RUNNER_TEMP/analise-executado.ipynb"
